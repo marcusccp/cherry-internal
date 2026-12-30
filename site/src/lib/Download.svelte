@@ -31,7 +31,7 @@
 			<div class="files">
 				{#each SYSTEMS as system (system.id)}
 					<div>
-						<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.svg" width="36" height="36" alt="" />{system.name}</a>
+						<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.{system.id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />{system.name}</a>
 						<ul>
 							{#each system.files as [file, label] (file)}<li><a href="/get/{system.id}-{file}" rel="external">{label}</a></li>{/each}
 						</ul>
