@@ -1730,8 +1730,9 @@ proptest! {
         }
     }
 
+    // Windows does not allow a name that ends in a space.
     #[test]
-    fn anything_named_cherry_is_rejected(flips in vec(any::<bool>(), 6), before in "[A-Za-z0-9 ]{0,6}", after in "[A-Za-z0-9 ]{0,6}", is_app in any::<bool>()) {
+    fn anything_named_cherry_is_rejected(flips in vec(any::<bool>(), 6), before in "[A-Za-z0-9 ]{0,6}", after in "([A-Za-z0-9 ]{0,5}[A-Za-z0-9])?", is_app in any::<bool>()) {
         let word: String = "cherry".chars().zip(flips).map(|(c, up)| if up { c.to_ascii_uppercase() } else { c }).collect();
         let dir = tempdir().unwrap();
         let game = dir.path().join(format!("{before}{word}{after}{}", if is_app { ".app" } else { "" }));

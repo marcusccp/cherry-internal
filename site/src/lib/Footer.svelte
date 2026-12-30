@@ -1,25 +1,26 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Bubble from './Bubble.svelte';
-	import Zombie, { type Kind } from './Zombie.svelte';
 
-	type Hole = { left: number; kind: Kind; up: boolean; hits: number; frame: number; hurt: boolean; boss: boolean };
-
-	/** A hat takes extra hits, like on the lawn. */
-	const TOUGH: Record<Kind, number> = { basic: 1, cone: 2, bucket: 3 };
-	const KINDS: Kind[] = ['basic', 'cone', 'basic', 'bucket', 'basic'];
+	type Hole = { left: number; who: string; tough: number; up: boolean; hits: number; hurt: boolean; boss: boolean };
 
 	const BOSS_HITS = 12;
 	/** What he says as the hits go up. The last one is his exit. */
 	const COMPLAINTS = ['Ow! I am a doctor!', 'That robot has a warranty, you know.', 'Stop that at once!', 'You have not seen the last of me!'];
 
-	/** Dr. Zomboss has the middle to himself. */
+	/** Six different zombies, and Dr. Zomboss has the middle to himself. The number is how many hits each one takes. */
+	const CAST: [string, number, number][] = [
+		['zoo-captain', 6, 2],
+		['zoo-prospector', 19, 1],
+		['zoo-wizard', 32, 2],
+		['zomboss', 50, BOSS_HITS],
+		['zoo-hunter', 68, 1],
+		['zoo-explorer', 81, 1],
+		['zoo-pilot', 94, 1]
+	];
+
 	let holes = $state<Hole[]>(
-		[6, 19, 32, 50, 68, 81, 94].map((left, index) => {
-			const kind = KINDS[index % 5];
-			const boss = index === 3;
-			return { left, kind, boss, up: index % 3 === 0, hits: boss ? BOSS_HITS : TOUGH[kind], frame: index * 7, hurt: false };
-		})
+		CAST.map(([who, left, tough], index) => ({ left, who, tough, hits: tough, up: index % 3 === 0, hurt: false, boss: who === 'zomboss' }))
 	);
 	let yard = $state<HTMLDivElement>();
 	let whacked = 0;
@@ -59,24 +60,18 @@
 			complaint = line;
 			later(2600, () => complaint === line && (complaint = ''));
 		}
-		// Losing the hat first, then ducking for good.
-		if (hole.hits > 0) {
-			if (hole.hits === 1 && !hole.boss) hole.kind = 'basic';
-			return;
-		}
+		if (hole.hits > 0) return;
 		whacked++;
 		hole.up = false;
 		if (hole.boss)
 			later(9000, () => {
-				hole.hits = BOSS_HITS;
+				hole.hits = hole.tough;
 				hole.up = true;
 			});
 	}
 
 	function rise(hole: Hole) {
-		hole.kind = KINDS[Math.floor(Math.random() * KINDS.length)];
-		hole.hits = TOUGH[hole.kind];
-		hole.frame = Math.floor(Math.random() * 30);
+		hole.hits = hole.tough;
 		hole.up = true;
 		later(Math.max(900, 2600 - whacked * 45) + Math.random() * 900, () => (hole.up = false));
 	}
@@ -119,11 +114,15 @@
 			<div class={['hole', { up: hole.up, hurt: hole.hurt, boss: hole.boss }]} style:left="{hole.left}%">
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div class="target" onpointerdown={(event) => whack(hole, event)}>
-					{#if hole.boss}
-						<img src="/img/game/zomboss.avif" width="354" height="589" alt="" loading="lazy" draggable="false" />
-					{:else}
-						<Zombie kind={hole.kind} frame={hole.frame} flip={hole.left < 45} />
-					{/if}
+					<img
+						class={{ flip: hole.left < 45 }}
+						src="/img/game/{hole.who}.avif"
+						width={hole.boss ? 354 : 480}
+						height={hole.boss ? 589 : 440}
+						alt=""
+						loading="lazy"
+						draggable="false"
+					/>
 				</div>
 			</div>
 		{/each}
@@ -239,9 +238,23 @@
 		pointer-events: none;
 	}
 
-	.boss img {
+	/* The feet are at 230, 350 in the art. */
+	.hole img {
+		position: absolute;
+		bottom: calc(var(--h) * -0.36);
+		left: calc(50% - var(--h) * 0.92);
 		width: auto;
 		max-width: none;
+		height: calc(var(--h) * 1.76);
+		pointer-events: none;
+	}
+
+	.hole .flip {
+		transform: scaleX(-1);
+	}
+
+	.hole.boss img {
+		position: static;
 		height: 100%;
 	}
 

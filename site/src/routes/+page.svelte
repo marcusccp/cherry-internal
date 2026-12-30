@@ -34,7 +34,7 @@
 					]}
 				/>
 			</div>
-			<div class="rail right walk"><Stroller kind="basic" side="right" /></div>
+			<div class="rail right walk"><Stroller cast={['octo', 'news']} side="right" /></div>
 			<MenuTour />
 		</div>
 		<div class="scene">
@@ -54,7 +54,7 @@
 					]}
 				/>
 			</div>
-			<div class="rail walk"><Stroller kind="basic" side="left" /></div>
+			<div class="rail walk"><Stroller cast={['jester', 'snorkel']} side="left" /></div>
 			<Scripting />
 		</div>
 		<div class="road">
@@ -71,8 +71,8 @@
 			</div>
 		</div>
 		<div class="scene">
-			<div class="rail walk"><Stroller kind="cone" side="left" /></div>
-			<div class="rail right walk"><Stroller kind="bucket" side="right" /></div>
+			<div class="rail walk"><Stroller cast={['pharaoh']} side="left" /></div>
+			<div class="rail right walk"><Stroller cast={['bully']} side="right" /></div>
 			<Download />
 		</div>
 	</div>
@@ -80,7 +80,7 @@
 <Footer />
 
 <style>
-	/* Grass from the yard hangs over the edge, then the page is night. */
+	/* The yard ends in a cut through its own soil, and the night garden is under it. */
 	.night {
 		position: relative;
 		padding-top: clamp(150px, 15vw, 210px);
@@ -103,12 +103,12 @@
 
 	.night::before {
 		position: absolute;
-		top: -44px;
+		top: -76px;
 		right: 0;
 		left: 0;
 		z-index: 4;
-		height: 88px;
-		background: url(/img/art/grass-trim.avif) 50% 0 / auto 100% repeat-x;
+		height: 112px;
+		background: url(/img/art/ground-edge.avif) 50% 0 / auto 100% repeat-x;
 		content: '';
 		pointer-events: none;
 	}
@@ -159,7 +159,6 @@
 	}
 
 	.rail.walk > :global(*) {
-		--h: 210px;
 		top: calc(50vh - 20px);
 	}
 

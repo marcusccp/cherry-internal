@@ -15,15 +15,15 @@
 			</div>
 			<ul class="files">
 				<li>
-					<a class="press" href="/get/mac" rel="external">Mac</a>
+					<a class="press" href="/get/mac" rel="external"><img src="/img/art/os-mac.avif" width="42" height="42" alt="" />Mac</a>
 					<p>Intel and Apple silicon</p>
 				</li>
 				<li>
-					<a class="press" href="/get/windows" rel="external">Windows</a>
+					<a class="press" href="/get/windows" rel="external"><img src="/img/art/os-windows.avif" width="42" height="42" alt="" />Windows</a>
 					<p><a href="/get/windows-msi" rel="external">.msi</a> <a href="/get/windows-arm" rel="external">ARM</a></p>
 				</li>
 				<li>
-					<a class="press" href="/get/linux" rel="external">Linux</a>
+					<a class="press" href="/get/linux" rel="external"><img src="/img/art/os-linux.avif" width="42" height="42" alt="" />Linux</a>
 					<p><a href="/get/linux-deb" rel="external">.deb</a> <a href="/get/linux-rpm" rel="external">.rpm</a> <a href="/get/all" rel="external">ARM</a></p>
 				</li>
 			</ul>
@@ -91,7 +91,7 @@
 	}
 
 	/* The loader stands above the panel, the way it floats over the game. */
-	.mac img {
+	.mac > img {
 		margin-top: -40px;
 		border-radius: 8px;
 		outline: 3px solid var(--ink);
