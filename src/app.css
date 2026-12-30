@@ -1,0 +1,55 @@
+@font-face {
+	font-family: 'Whitney';
+	src: url('/fonts/whitney-semibold.ttf') format('truetype');
+	font-weight: 400 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: #0d0d0d;
+}
+
+html[data-desktop],
+html[data-desktop] body {
+	background: transparent;
+}
+
+body {
+	color: #ecebed;
+	color-scheme: dark;
+	font: 600 13px/1.4 'Whitney';
+	font-synthesis: none;
+	letter-spacing: -0.12px;
+	-webkit-font-smoothing: antialiased;
+}
+
+button {
+	font: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid #ef7777;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

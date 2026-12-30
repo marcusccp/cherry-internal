@@ -1,0 +1,7 @@
+node_modules/
+build/
+.svelte-kit/
+src-tauri/target/
+src-tauri/resources/*.dylib
+src-tauri/resources/*.so
+.DS_Store

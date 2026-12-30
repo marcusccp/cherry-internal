@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 691f2fefeaae238b84c8e9e0196bdb2a462e43fbf311276292770d397c6c9a92 # shrinks to f = Fixture { root: [], html: "<!-- cherry-loader:start --><script src=\"./cherry.js\"></script><!-- cherry-loader:end -->", asset: [], pad: 0 }, js1 = "", js2 = ""

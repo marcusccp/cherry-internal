@@ -1,0 +1,206 @@
+@font-face {
+	font-family: 'Cafeteria';
+	src: url('/fonts/cafeteria-bold.otf') format('opentype');
+	font-weight: 700;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Whitney';
+	src: url('/fonts/whitney-semibold.ttf') format('truetype');
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+:root {
+	/* Lawn: the game. Used only where the lawn is shown. */
+	--lawn: #94c447;
+	--lawn-alt: #88b93d;
+	--ink: #17210a;
+
+	/* The same lawn at night: the rest of the page. */
+	--night: #1d3332;
+	--soft: #c6d3cf;
+
+	/* Cherry: the menu. Same values as the app. */
+	--bg: var(--night);
+	--panel: #1c1c1c;
+	--bar: #232323;
+	--line: #303030;
+	--text: #ecebed;
+	--dim: #b4b2b8;
+	--cherry: #e45859;
+	--cherry-deep: #b64345;
+
+	--display: 'Cafeteria', 'Arial Black', sans-serif;
+	--ui: 'Whitney', system-ui, sans-serif;
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--page: min(clamp(1160px, 64vw, 1440px), 100% - clamp(32px, 6vw, 96px));
+	--gap: clamp(72px, 11vw, 136px);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	-webkit-text-size-adjust: 100%;
+}
+
+/* Scrollbar in the colors of the game's own, with the wave meter's zombie head riding on it. */
+@supports selector(::-webkit-scrollbar) {
+	html::-webkit-scrollbar {
+		width: 22px;
+	}
+
+	html::-webkit-scrollbar-track {
+		background: #3a2b17;
+		box-shadow: inset 3px 0 0 #17210a, inset 7px 0 0 #59431f;
+	}
+
+	html::-webkit-scrollbar-thumb {
+		min-height: 90px;
+		border: 3px solid #17210a;
+		border-radius: 11px;
+		background: url(/img/game/ui/head.webp) 50% / 22px auto no-repeat #ebe3bf;
+	}
+
+	html::-webkit-scrollbar-thumb:hover {
+		background-color: #fff8d8;
+	}
+}
+
+@supports not selector(::-webkit-scrollbar) {
+	html {
+		scrollbar-color: #ebe3bf #3a2b17;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--bg) url(/img/art/lawn-dark.png);
+	color: var(--text);
+	font: 600 17px/1.55 var(--ui);
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+	margin: 0;
+	color: #fff;
+	/* White lettering with a hard dark edge, like the game's own titles. */
+	paint-order: stroke fill;
+	-webkit-text-stroke: 0.13em var(--ink);
+	text-shadow: 0 0.06em 0 var(--ink);
+	font-family: var(--display);
+	font-weight: 700;
+	text-wrap: balance;
+}
+
+h2 {
+	font-size: clamp(34px, 5vw, 58px);
+	line-height: 1.04;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+/* Text links wear the yellow the game uses for things worth reading. No underlines anywhere. */
+a {
+	color: #ffd45a;
+	text-decoration: none;
+}
+
+a:hover {
+	color: #fff0b8;
+}
+
+/* Text links in rows get a full touch target. */
+:is(.links, .after, footer nav) a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+}
+
+:is(a, button):active {
+	translate: 0 1px;
+}
+
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* The game's own buttons, sliced so they stretch to any label. */
+.press {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-height: 56px;
+	padding: 0 24px 4px;
+	border: 0 solid;
+	border-image: url(/img/game/ui/red.webp) 60 70 fill / 26px 30px;
+	background: none;
+	color: #fff;
+	font: 700 20px/1 var(--display);
+	paint-order: stroke fill;
+	-webkit-text-stroke: 4px var(--ink);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.press:hover {
+	color: #fff;
+	filter: brightness(1.12);
+}
+
+.press:active {
+	border-image-source: url(/img/game/ui/red-down.webp);
+}
+
+.press.dark {
+	border-image-source: url(/img/game/ui/brown.webp);
+}
+
+.press.dark:active {
+	border-image-source: url(/img/game/ui/brown-down.webp);
+}
+
+.press:disabled {
+	border-image-source: url(/img/game/ui/grey.webp);
+	filter: none;
+	cursor: default;
+}

@@ -1,0 +1,8 @@
+/get/mac https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac.dmg 302
+/get/windows https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-setup.exe 302
+/get/windows-msi https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64.msi 302
+/get/windows-arm https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-setup.exe 302
+/get/linux https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.AppImage 302
+/get/linux-deb https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.deb 302
+/get/linux-rpm https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.rpm 302
+/get/all https://github.com/marcusccp/cherry-internal/releases/latest 302
