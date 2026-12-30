@@ -37,9 +37,18 @@
 		return { x: event.clientX - box.left, y: event.clientY - box.top };
 	}
 
+	/** Loaded with the first swing, so nobody downloads sound they never hear. A copy per hit lets quick hits overlap. */
+	const sounds: Record<string, HTMLAudioElement> = {};
+	function play(name: 'swing' | 'bonk', volume: number) {
+		const sound = (sounds[name] ??= new Audio(`/audio/${name}.m4a`)).cloneNode() as HTMLAudioElement;
+		sound.volume = volume;
+		sound.play().catch(() => {});
+	}
+
 	function swing(event: PointerEvent) {
 		mallet = spot(event);
 		swings++;
+		play('swing', 0.35);
 	}
 
 	/** A finger leaves the moment it lifts, so the mallet stays until the swing is over. */
@@ -52,9 +61,10 @@
 	function whack(hole: Hole, event: PointerEvent) {
 		if (!hole.up || hole.hurt) return;
 		bang = { ...spot(event), id: swings };
+		play('bonk', 0.6);
 		hole.hits--;
 		hole.hurt = true;
-		later(130, () => (hole.hurt = false));
+		later(170, () => (hole.hurt = false));
 		if (hole.boss && (hole.hits === BOSS_HITS - 1 || hole.hits % 4 === 0)) {
 			const line = COMPLAINTS[Math.floor((BOSS_HITS - hole.hits) / 4)];
 			complaint = line;
@@ -88,7 +98,10 @@
 
 		const watcher = new IntersectionObserver(([entry]) => {
 			clearTimeout(timer);
-			if (entry.isIntersecting) timer = setTimeout(next, 700);
+			if (!entry.isIntersecting) return;
+			timer = setTimeout(next, 700);
+			// Ready before the first hit, which is over in half a second.
+			new Image().src = '/img/art/whack.avif';
 		});
 		watcher.observe(yard!);
 
@@ -130,7 +143,7 @@
 		<div class="grass"></div>
 		{#if complaint}<div class="complaint"><Bubble text={complaint} /></div>{/if}
 		{#if bang}
-			{#key bang.id}<img class="bang" src="/img/art/whack.avif" width="84" height="84" alt="" style:left="{bang.x}px" style:top="{bang.y}px" />{/key}
+			{#key bang.id}<img class="bang" src="/img/art/whack.avif" width="162" height="144" alt="" style:left="{bang.x}px" style:top="{bang.y}px" />{/key}
 		{/if}
 		{#if mallet}
 			<div class="mallet" style:translate="{mallet.x}px {mallet.y}px">
@@ -211,6 +224,11 @@
 	.hole.hurt {
 		translate: -50% -48px;
 		transition: translate 70ms ease-out;
+	}
+
+	/* Hit zombies flash purple, like they do in the game. */
+	.hurt img {
+		filter: brightness(0.62) sepia(1) hue-rotate(215deg) saturate(2.6);
 	}
 
 	.hole.boss {
@@ -294,20 +312,22 @@
 	}
 
 	.bang {
-		z-index: 2;
+		/* In front of the mallet, or it hides the word. */
+		z-index: 4;
 		max-width: none;
-		translate: -50% -50%;
+		translate: -66% -56%;
 		opacity: 0;
-		animation: bang 260ms ease-out;
+		animation: bang 480ms ease-out;
 	}
 
 	@keyframes bang {
 		0% {
 			opacity: 1;
-			scale: 0.7;
+			scale: 0.8;
 		}
 
-		70% {
+		18%,
+		75% {
 			opacity: 1;
 			scale: 1;
 		}

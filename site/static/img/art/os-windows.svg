@@ -1,3 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#fff" viewBox="0 0 16 16">
-  <path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 636 636"><!-- Shape: Font Awesome Free, CC BY 4.0 --><defs><path id="a" d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/><clipPath id="c"><use href="#a"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fdf6ee"/><stop offset="1" stop-color="#e2d3c4"/></linearGradient></defs><g transform="translate(32 0)"><use href="#a" y="16" fill="#17210a" stroke="#17210a" stroke-width="92" stroke-linejoin="round"/><use href="#a" fill="#a08c7c"/><g clip-path="url(#c)"><use href="#a" y="-26" fill="url(#g)"/></g></g></svg>
