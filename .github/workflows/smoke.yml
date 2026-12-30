@@ -31,10 +31,11 @@ jobs:
           case ${{ matrix.kind }} in
             AppImage) sudo apt-get update -q; sudo apt-get install -yq xvfb imagemagick libegl1 libgles2 libgl1-mesa-dri; chmod +x "$file"; app="./$file"; export APPIMAGE_EXTRACT_AND_RUN=1 ;;
             deb) sudo apt-get update -q; sudo apt-get install -yq xvfb imagemagick libegl1 libgles2 libgl1-mesa-dri "./$file"; app=$(dpkg -L cherry | grep /usr/bin/) ;;
-            rpm) dnf install -yq xorg-x11-server-Xvfb ImageMagick procps-ng "./$file"; app=$(rpm -qlp "$file" | grep /usr/bin/) ;;
+            rpm) dnf install -yq xorg-x11-server-Xvfb ImageMagick procps-ng dbus-daemon "./$file"; app=$(rpm -qlp "$file" | grep /usr/bin/) ;;
           esac
           Xvfb :9 -screen 0 800x600x24 & export DISPLAY=:9; sleep 2
-          "$app" > app.log 2>&1 & pid=$!
+          # Every desktop has a D-Bus session. Without one the app waits for the desktop portal and draws nothing.
+          dbus-run-session -- "$app" > app.log 2>&1 & pid=$!
           sleep 12; cat app.log
           import -window root screen.png
           kill -0 $pid
