@@ -11,8 +11,8 @@
 
 ## Which file
 
-- **Mac:** `Cherry-mac.dmg`, for Intel and Apple silicon
-- **Windows:** `Cherry-windows-x64-setup.exe`, or the `.msi`. ARM PCs use `Cherry-windows-arm64-setup.exe`.
+- **Mac:** `mac-universal` works on every Mac. `mac-arm64` is for Apple silicon and `mac-x64` is for Intel.
+- **Windows:** `user` installs for you only and needs no admin rights. `system` installs for everyone on the PC. Each comes for x64 and arm64.
 - **Linux:** `.AppImage` for any distribution, `.deb` for Debian and Ubuntu, `.rpm` for Fedora and openSUSE. Each comes for x64 and arm64.
 - **GP-Next:** `Cherry-1.7-gpnext.zip`
 

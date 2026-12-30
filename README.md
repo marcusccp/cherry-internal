@@ -6,13 +6,13 @@ A mod menu for PvZ2 Gardendless. It changes sun, waves, plants and zombies while
 
 ## Download
 
-| System | File |
+| System | Files |
 | --- | --- |
-| Mac, Intel and Apple silicon | [dmg](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac.dmg) |
-| Windows x64 | [installer](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-setup.exe), [msi](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64.msi) |
-| Windows ARM | [installer](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-setup.exe) |
+| Mac | [Universal](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-universal.dmg), [Apple silicon](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-arm64.dmg), [Intel](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-x64.dmg) |
+| Windows x64 | [just for you](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-user.exe), [all users](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-system.exe) |
+| Windows ARM64 | [just for you](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-user.exe), [all users](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-system.exe) |
 | Linux x64 | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.rpm) |
-| Linux ARM | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.rpm) |
+| Linux ARM64 | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.rpm) |
 
 The apps are not signed, so the first launch is blocked. On a Mac, open System Settings, Privacy & Security, then click Open Anyway. On Windows, click More info, then Run anyway.
 

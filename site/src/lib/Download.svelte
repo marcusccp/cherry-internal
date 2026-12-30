@@ -1,5 +1,20 @@
 <script lang="ts">
 	import PlantSprite from './PlantSprite.svelte';
+
+	/** The button takes the file most people need. Every /get address is in static/_redirects. */
+	const SYSTEMS = [
+		{ id: 'mac', name: 'Mac', files: [['universal', 'Universal'], ['arm64', 'Apple silicon'], ['x64', 'Intel']] },
+		{
+			id: 'windows',
+			name: 'Windows',
+			files: [['x64-user', 'x64, just for you'], ['x64-system', 'x64, all users'], ['arm64-user', 'ARM64, just for you'], ['arm64-system', 'ARM64, all users']]
+		},
+		{
+			id: 'linux',
+			name: 'Linux',
+			files: [['x64-appimage', 'AppImage x64'], ['arm64-appimage', 'AppImage ARM64'], ['x64-deb', '.deb x64'], ['arm64-deb', '.deb ARM64'], ['x64-rpm', '.rpm x64'], ['arm64-rpm', '.rpm ARM64']]
+		}
+	];
 </script>
 
 <section id="download" aria-labelledby="download-heading">
@@ -13,20 +28,16 @@
 				<h3>Cherry Loader</h3>
 				<p>Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded.</p>
 			</div>
-			<ul class="files">
-				<li>
-					<a class="press" href="/get/mac" rel="external"><img src="/img/art/os-mac.avif" width="42" height="42" alt="" />Mac</a>
-					<p>Intel and Apple silicon</p>
-				</li>
-				<li>
-					<a class="press" href="/get/windows" rel="external"><img src="/img/art/os-windows.avif" width="42" height="42" alt="" />Windows</a>
-					<p><a href="/get/windows-msi" rel="external">.msi</a> <a href="/get/windows-arm" rel="external">ARM</a></p>
-				</li>
-				<li>
-					<a class="press" href="/get/linux" rel="external"><img src="/img/art/os-linux.avif" width="42" height="42" alt="" />Linux</a>
-					<p><a href="/get/linux-deb" rel="external">.deb</a> <a href="/get/linux-rpm" rel="external">.rpm</a> <a href="/get/all" rel="external">ARM</a></p>
-				</li>
-			</ul>
+			<div class="files">
+				{#each SYSTEMS as system (system.id)}
+					<div>
+						<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.svg" width="22" height="22" alt="" />{system.name}</a>
+						<ul>
+							{#each system.files as [file, label] (file)}<li><a href="/get/{system.id}-{file}" rel="external">{label}</a></li>{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
 			<p class="note">
 				The apps are not signed, so the first launch is blocked. On a Mac, open System Settings, Privacy &amp; Security, then click Open Anyway.
 				On Windows, click More info, then Run anyway.
@@ -121,9 +132,8 @@
 		grid-column: 1 / -1;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 18px;
-		margin: -8px 0 0;
+		margin-top: -8px;
 		padding: 0;
-		list-style: none;
 	}
 
 	.files .press {
@@ -131,25 +141,22 @@
 		margin: 0;
 	}
 
-	.files p {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 4px 18px;
-		min-height: 44px;
-		color: var(--dim);
-		font-size: 15px;
+	.files ul {
+		margin: 8px 0 0;
+		padding: 0 0 0 6px;
+		list-style: none;
 	}
 
-	.files p a {
-		display: inline-flex;
+	.files li a {
+		display: flex;
 		align-items: center;
-		min-height: 44px;
+		min-height: 34px;
+		font-size: 15px;
 	}
 
 	.note {
 		grid-column: 1 / -1;
-		margin-top: -22px;
+		margin-top: -14px;
 		color: var(--dim);
 		font-size: 14px;
 	}
@@ -204,6 +211,16 @@
 			grid-template-columns: minmax(0, 1fr);
 			gap: 6px;
 			margin-top: 22px;
+		}
+
+		.files ul {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			margin-bottom: 14px;
+		}
+
+		.files li a {
+			min-height: 44px;
 		}
 
 		.note {
