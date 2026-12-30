@@ -83,8 +83,8 @@
 		gap: 36px;
 		padding: 0 36px 34px;
 		border-radius: 8px;
-		background: var(--panel);
-		box-shadow: var(--slab);
+		background: linear-gradient(#2b2b2d, #171718);
+		box-shadow: inset 0 2px 0 #515156, inset 0 -3px 0 #0b0b0c, var(--board);
 	}
 
 	/* Sunflower and Cherry Bomb stand on the panel's top edge. */
@@ -105,11 +105,7 @@
 	.mac > img {
 		margin-top: -40px;
 		border-radius: 8px;
-		box-shadow:
-			0 0 0 1px #55555a,
-			0 0 0 3px #0c0c0d,
-			0 9px 0 3px #0c0c0d,
-			0 26px 30px rgb(0 0 0 / 0.6);
+		box-shadow: var(--board);
 	}
 
 	.mac > div {

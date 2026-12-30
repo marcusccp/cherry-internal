@@ -29,6 +29,8 @@
 	--line: #303030;
 	/* A raised slab: light top edge, thick dark side, shadow on the ground. For Cherry's own dark surfaces. */
 	--slab: inset 0 1px 0 #4a4a4e, inset 0 0 0 1px #343437, 0 0 0 2px #0c0c0d, 0 8px 0 2px #0c0c0d, 0 24px 34px rgb(4 12 12 / 0.5);
+	/* The game's own panel, like its buttons: cream rim between two dark lines, standing on a thick base. */
+	--board: 0 0 0 2px #14100f, 0 0 0 6px #f4efe4, 0 0 0 8px #14100f, 0 9px 0 8px #14100f, 0 26px 30px rgb(4 12 12 / 0.5);
 	--text: #ecebed;
 	--dim: #b4b2b8;
 	--cherry: #e45859;
