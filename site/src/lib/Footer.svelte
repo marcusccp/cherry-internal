@@ -134,7 +134,7 @@
 		{/if}
 		{#if mallet}
 			<div class="mallet" style:translate="{mallet.x}px {mallet.y}px">
-				{#key swings}<img class={{ swing: swings > 0 }} src="/img/art/mallet.avif" width="96" height="96" alt="" draggable="false" />{/key}
+				{#key swings}<img class={{ swing: swings > 0 }} src="/img/art/mallet.avif" width="87" height="112" alt="" draggable="false" />{/key}
 			</div>
 		{/if}
 	</div>
@@ -278,9 +278,9 @@
 	/* The striking face sits on the pointer. The hand is at the end of the handle. */
 	.mallet img {
 		max-width: none;
-		margin: -49px 0 0 -13px;
-		transform-origin: 88% 90%;
-		rotate: 26deg;
+		margin: -56px 0 0 -14px;
+		transform-origin: 78% 90%;
+		rotate: 32deg;
 	}
 
 	.mallet .swing {
@@ -289,7 +289,7 @@
 
 	@keyframes swing {
 		35% {
-			rotate: 0deg;
+			rotate: -18deg;
 		}
 	}
 
