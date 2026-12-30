@@ -2021,6 +2021,7 @@ async fn cdp_sends_commands_in_order_and_skips_events() {
     server.await.unwrap();
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn cdp_launch_uses_the_game_directory_and_kills_the_child_when_injection_fails() {
     if Command::new("python3").arg("--version").output().is_err() {
