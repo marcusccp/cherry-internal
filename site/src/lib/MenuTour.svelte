@@ -94,7 +94,7 @@
 	.stage {
 		position: relative;
 		margin-top: 28px;
-		border: 3px solid var(--ink);
+		border: 3px solid #0c0c0d;
 		border-radius: 8px;
 		overflow: hidden;
 	}

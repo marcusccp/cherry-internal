@@ -141,7 +141,7 @@ end)`;
 	.game {
 		position: relative;
 		height: 480px;
-		border: 3px solid var(--ink);
+		border: 3px solid #0c0c0d;
 		border-radius: 8px;
 		background: url(/img/game/yard-day.avif) 38% 78% / 1560px auto;
 		overflow: hidden;
@@ -155,7 +155,7 @@ end)`;
 		width: min(500px, 46%);
 		border-radius: 8px;
 		background: #1a1a1b;
-		outline: 3px solid var(--ink);
+		box-shadow: var(--slab);
 		overflow: hidden;
 	}
 

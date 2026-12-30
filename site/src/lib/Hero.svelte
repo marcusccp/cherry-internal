@@ -338,7 +338,7 @@
 		background: var(--panel);
 		color: var(--text);
 		font-size: 14px;
-		outline: 3px solid var(--ink);
+		box-shadow: var(--slab);
 		overflow: hidden;
 	}
 

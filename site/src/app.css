@@ -27,6 +27,8 @@
 	--panel: #1c1c1c;
 	--bar: #232323;
 	--line: #303030;
+	/* A raised slab: light top edge, thick dark side, shadow on the ground. For Cherry's own dark surfaces. */
+	--slab: inset 0 1px 0 #4a4a4e, inset 0 0 0 1px #343437, 0 0 0 2px #0c0c0d, 0 8px 0 2px #0c0c0d, 0 24px 34px rgb(4 12 12 / 0.5);
 	--text: #ecebed;
 	--dim: #b4b2b8;
 	--cherry: #e45859;
@@ -172,7 +174,8 @@ img {
 	padding: 0 24px 4px;
 	border: 0 solid;
 	border-image: url(/img/game/ui/red.webp) 60 70 fill / 26px 30px;
-	background: none;
+	/* Shows through the hairline gaps between slices on 125% and 150% screens. */
+	background: linear-gradient(var(--under, #f82727, #6b231c)) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
 	color: #fff;
 	font: 700 20px/1 var(--display);
 	paint-order: stroke fill;
@@ -193,6 +196,7 @@ img {
 
 .press.dark {
 	border-image-source: url(/img/game/ui/brown.webp);
+	--under: #c87430, #5a2c12;
 }
 
 .press.dark:active {
@@ -201,6 +205,7 @@ img {
 
 .press:disabled {
 	border-image-source: url(/img/game/ui/grey.webp);
+	--under: #6e7473, #3b403f;
 	filter: none;
 	cursor: default;
 }
