@@ -1,6 +1,6 @@
 name: Smoke test
 
-# Installs every file of the latest release on a clean machine and opens it. The app must still be running after 12 seconds.
+# Installs every file of the latest release on a clean machine and opens it. The app must still be running after 12 seconds, and on Linux it must have drawn something.
 on: workflow_dispatch
 
 permissions:
@@ -27,10 +27,10 @@ jobs:
           arch=$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)
           file="Cherry-linux-$arch.${{ matrix.kind }}"
           curl -fsSLO "https://github.com/${{ github.repository }}/releases/latest/download/$file"
-          # An AppImage expects the graphics driver of a normal desktop, which these servers do not have.
+          # The app expects the graphics driver of a normal desktop, which these servers do not have.
           case ${{ matrix.kind }} in
             AppImage) sudo apt-get update -q; sudo apt-get install -yq xvfb imagemagick libegl1 libgles2 libgl1-mesa-dri; chmod +x "$file"; app="./$file"; export APPIMAGE_EXTRACT_AND_RUN=1 ;;
-            deb) sudo apt-get update -q; sudo apt-get install -yq xvfb imagemagick "./$file"; app=$(dpkg -L cherry | grep /usr/bin/) ;;
+            deb) sudo apt-get update -q; sudo apt-get install -yq xvfb imagemagick libegl1 libgles2 libgl1-mesa-dri "./$file"; app=$(dpkg -L cherry | grep /usr/bin/) ;;
             rpm) dnf install -yq xorg-x11-server-Xvfb ImageMagick procps-ng "./$file"; app=$(rpm -qlp "$file" | grep /usr/bin/) ;;
           esac
           Xvfb :9 -screen 0 800x600x24 & export DISPLAY=:9; sleep 2
@@ -38,6 +38,8 @@ jobs:
           sleep 12; cat app.log
           import -window root screen.png
           kill -0 $pid
+          # An empty screen compresses to almost nothing.
+          test "$(stat -c %s screen.png)" -gt 3000
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'linux-${{ matrix.kind }}-${{ matrix.os }}', path: screen.png }
