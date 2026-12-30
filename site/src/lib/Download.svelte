@@ -105,7 +105,9 @@
 	.mac > img {
 		margin-top: -40px;
 		border-radius: 8px;
-		box-shadow: var(--board);
+		box-shadow:
+			0 8px 0 #0b0b0c,
+			0 24px 30px rgb(0 0 0 / 0.6);
 	}
 
 	.mac > div {
