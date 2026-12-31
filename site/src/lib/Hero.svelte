@@ -48,7 +48,7 @@
 			<h1><span>The mod menu for</span> <span>PvZ2 Gardendless</span></h1>
 			<p>Runs on Mac, Windows, Linux and in your browser. Change the game while you play or write your own Lua scripts.</p>
 			<div class="actions">
-				<a class="press" data-sound="get" href="#download"><img src="/img/game/ui/plant-food.webp" width="28" height="29" alt="" />Download Cherry</a>
+				<a class="press" data-sound="get" href="#download">Download Cherry</a>
 				<a class="press dark" data-sound="page" href="/docs/start.html"><img src="/img/game/ui/book.avif" width="38" height="30" alt="" />Read the guide</a>
 			</div>
 		</div>

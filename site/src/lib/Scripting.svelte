@@ -79,7 +79,7 @@ end)`
 	<div class="stage">
 		<div class="board">
 			<div class="card green">
-				<h3><span class="ribbon-title">Lua 5.3</span></h3>
+				<h3>Lua 5.3</h3>
 				<div class="body">
 					<div class="well media">
 						{#if LUA_MEDIA.video}
@@ -129,7 +129,7 @@ end)`
 
 		<div class="edge">
 			<a class="press green" href="/docs/quickstart.html"><img src="/img/game/ui/book.avif" width="34" height="27" alt="" />Read the Lua guide</a>
-			<a class="press dark" href="/docs/playground.html"><img src="/img/game/ui/plant-food.webp" width="26" height="27" alt="" />Open the playground</a>
+			<a class="press dark" href="/docs/playground.html">Open the playground</a>
 		</div>
 
 		<div class="boss">
@@ -219,21 +219,6 @@ end)`
 	.green {
 		--from: #74b40c;
 		--to: #477a00;
-	}
-
-	.green h3 {
-		padding: 8px 16px 10px;
-	}
-
-	.ribbon-title {
-		display: inline-grid;
-		place-items: center;
-		width: min(320px, 88%);
-		aspect-ratio: 562 / 108;
-		padding-bottom: 6px;
-		background: url(/img/game/ui/ribbon.webp) 50% 50% / contain no-repeat;
-		font-size: clamp(24px, 3.2vw, 34px);
-		line-height: 1;
 	}
 
 	.tip-toast {

@@ -170,6 +170,8 @@
 		position: relative;
 		isolation: isolate;
 		height: 440px;
+		/* The lawn behind the fence dims into the ground below it, in every world. */
+		background: linear-gradient(transparent 30%, var(--ground, #122221));
 		overflow: hidden;
 		touch-action: manipulation;
 		user-select: none;
@@ -332,7 +334,7 @@
 	}
 
 	.ground {
-		background: #122221;
+		background: var(--ground, #122221);
 	}
 
 	.inner {

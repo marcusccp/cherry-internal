@@ -85,45 +85,46 @@
 	/* The yard ends in a cut through its own soil, and the night garden is under it. */
 	.night {
 		position: relative;
-		padding-top: clamp(110px, 10vw, 150px);
+		padding-top: clamp(64px, 6vw, 96px);
 		overflow-x: clip;
 		isolation: isolate;
 	}
 
-	/* The painted garden sits behind Dave, Penny and the menu heading, ending cleanly behind the grass strip at every width. */
+	/* The painted garden sits behind Dave, Penny and the menu heading, fading out below the one grass strip Dave and Penny stand in. */
 	.night::after {
 		position: absolute;
 		top: 0;
 		right: 0;
 		left: 0;
 		z-index: -2;
-		height: 365px;
-		background: url(/img/art/night-garden.avif) 50% 0 / auto 100%;
-		mask-image: linear-gradient(#000 72%, transparent 98%);
+		height: 620px;
+		background: url(/img/art/night-garden.avif) 50% 0 / auto 620px;
+		mask-image: linear-gradient(#000 55%, transparent);
 		content: '';
 	}
 
 	@media (max-width: 900px) {
 		.night::after {
-			height: 530px;
-			mask-image: linear-gradient(#000 76%, transparent 98%);
+			height: 760px;
+			background-size: auto 760px;
 		}
 	}
 
 	@media (max-width: 500px) {
 		.night::after {
-			height: calc(50vw + 275px);
+			height: calc(50vw + 500px);
+			background-size: auto calc(50vw + 500px);
 		}
 	}
 
 	.night::before {
 		position: absolute;
-		top: -76px;
+		top: -14px;
 		right: 0;
 		left: 0;
 		z-index: 4;
-		height: 112px;
-		background: url(/img/art/ground-edge.avif) 50% 0 / auto 100% repeat-x;
+		height: 28px;
+		background: url(/img/art/ground-edge.avif) 50% 100% / auto 112px repeat-x;
 		content: '';
 		pointer-events: none;
 	}
@@ -152,19 +153,6 @@
 		aspect-ratio: 734 / 1229;
 		background-position: 100% 0;
 		background-image: url(/img/art/zombies.avif);
-	}
-
-	@media (min-width: 1921px) {
-		.army {
-			left: calc(50% - 960px);
-			mask-image: linear-gradient(90deg, transparent, #000 12%);
-		}
-
-		.army.zombies {
-			right: calc(50% - 960px);
-			left: auto;
-			mask-image: linear-gradient(270deg, transparent, #000 12%);
-		}
 	}
 
 	@media (max-width: 1100px) {
