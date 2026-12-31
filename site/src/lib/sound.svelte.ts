@@ -21,7 +21,7 @@ export function warm() {
 	} catch {
 		// Storage is blocked. The volume starts at full each time.
 	}
-	for (const name of ['press', 'click', 'pause', 'resume', 'seed']) fetch(`/audio/${name}.m4a`).catch(() => {});
+	for (const name of ['press', 'click', 'pause', 'resume', 'seed', 'menu-on', 'menu-off', 'page', 'tick']) fetch(`/audio/${name}.m4a`).catch(() => {});
 }
 
 export function save() {

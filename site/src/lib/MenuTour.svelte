@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Talker from './Talker.svelte';
+	import { play } from './sound.svelte';
 
 	type Slide = {
 		id: string;
@@ -31,8 +32,16 @@
 
 	let index = $state(0);
 	let wide = $state(true);
+	let zoomed = $state(false);
+	let lightbox = $state<HTMLDialogElement>();
 
 	const current = $derived(SLIDES[index]);
+	const progress = $derived(((index + 1) / SLIDES.length) * 100);
+
+	$effect(() => {
+		if (zoomed && !lightbox?.open) lightbox?.showModal();
+		else if (!zoomed && lightbox?.open) lightbox.close();
+	});
 
 	function prev() {
 		index = (index - 1 + SLIDES.length) % SLIDES.length;
@@ -53,9 +62,11 @@
 		if (event.key === 'ArrowLeft') {
 			event.preventDefault();
 			prev();
+			play('page');
 		} else if (event.key === 'ArrowRight') {
 			event.preventDefault();
 			next();
+			play('page');
 		}
 	}
 
@@ -106,31 +117,36 @@
 
 		<div class="frame-wrap">
 			<button type="button" class="nav prev" aria-label="Previous screen" data-sound="page" onclick={prev}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path class="shade" d="M16 4L5 12l11 8V4z" />
-					<path class="tri" d="M18 4L7 12l11 8V4z" />
-				</svg>
+				<img class="arrow flip" src="/img/game/ui/play.webp" width="20" height="22" alt="" />
 			</button>
 
 			<div class="stage board">
-				<div class="screen">
-					{#if current.video}
-						{#key current.video}
-							<video autoplay muted loop playsinline poster={current.img} aria-label={current.alt}>
-								<source src={current.video} />
-							</video>
-						{/key}
-					{:else}
-						<img src={current.img} alt={current.alt} width="1496" height="986" loading="lazy" />
-					{/if}
+				<div class="well">
+					<div class="screen">
+						{#if current.video}
+							{#key current.video}
+								<video autoplay muted loop playsinline poster={current.img} aria-label={current.alt}>
+									<source src={current.video} />
+								</video>
+							{/key}
+						{:else}
+							<button
+								type="button"
+								class="zoom-btn"
+								aria-label="Zoom {current.tab}: {current.sub}"
+								data-sound="menu-on"
+								onclick={() => (zoomed = true)}
+							>
+								<img src={current.img} alt={current.alt} width="1496" height="986" loading="lazy" />
+								<span class="zoom-tag" aria-hidden="true">Zoom</span>
+							</button>
+						{/if}
+					</div>
 				</div>
 			</div>
 
 			<button type="button" class="nav next" aria-label="Next screen" data-sound="page" onclick={next}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path class="shade" d="M8 4l11 8-11 8V4z" />
-					<path class="tri" d="M6 4l11 8-11 8V4z" />
-				</svg>
+				<img class="arrow" src="/img/game/ui/play.webp" width="20" height="22" alt="" />
 			</button>
 		</div>
 
@@ -140,31 +156,69 @@
 					type="button"
 					class={['press', current.tab === tab ? 'green' : 'dark']}
 					aria-pressed={current.tab === tab}
-					data-sound="page"
+					data-sound="seed"
 					onclick={() => jumpToTab(tab)}
 				>{tab}</button>
 			{/each}
 		</div>
 
-		<div class="pager">
-			<button type="button" class="nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path class="shade" d="M16 4L5 12l11 8V4z" />
-					<path class="tri" d="M18 4L7 12l11 8V4z" />
-				</svg>
-			</button>
-			<p class="status" aria-live="polite">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
-			<button type="button" class="nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path class="shade" d="M8 4l11 8-11 8V4z" />
-					<path class="tri" d="M6 4l11 8-11 8V4z" />
-				</svg>
-			</button>
+		<div class="meta">
+			<div class="wave-meter" aria-hidden="true">
+				<div class="wave-fill" style:width="{progress}%"></div>
+				<img class="wave-flag" style:left="50%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
+				<img class="wave-flag" style:left="98%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
+				<img class="wave-head" style:left="{progress}%" src="/img/game/ui/head.webp" width="24" height="25" alt="" />
+			</div>
+
+			<div class="pager">
+				<button type="button" class="nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
+					<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+				</button>
+				<p class="status" aria-live="polite">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
+				<button type="button" class="nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
+					<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+				</button>
+			</div>
+
+			<a class="feature-link" href="/docs/features.html">
+				<img src="/img/game/ui/preview.webp" width="24" height="23" alt="" />
+				See every feature
+			</a>
 		</div>
 	</div>
-
-	<p class="links"><a href="/docs/features.html">See every feature</a></p>
 </section>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<dialog
+	class="lightbox"
+	bind:this={lightbox}
+	aria-label="{current.tab}: {current.sub}"
+	onclose={() => {
+		zoomed = false;
+		play('menu-off');
+	}}
+	onclick={(event) => event.target === lightbox && (zoomed = false)}
+	{onkeydown}
+>
+	<div class="lightbox-frame board">
+		<div class="well">
+			<img class="lightbox-img" src={current.img} alt={current.alt} width="1496" height="986" />
+		</div>
+		<div class="lightbox-bar">
+			<button type="button" class="nav lb-nav" aria-label="Previous screen" data-sound="page" onclick={prev}>
+				<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+			</button>
+			<p class="lightbox-status">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
+			<button type="button" class="nav lb-nav" aria-label="Next screen" data-sound="page" onclick={next}>
+				<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+			</button>
+		</div>
+		<!-- svelte-ignore a11y_autofocus -->
+		<button type="button" class="lb-close" aria-label="Close" autofocus onclick={() => (zoomed = false)}>
+			<img src="/img/game/ui/close.webp" width="56" height="56" alt="" />
+		</button>
+	</div>
+</dialog>
 
 <style>
 	section {
@@ -174,7 +228,7 @@
 
 	.lead {
 		max-width: 58ch;
-		margin-top: 10px;
+		margin-top: 8px;
 		color: var(--soft);
 		font-size: 18px;
 	}
@@ -186,7 +240,7 @@
 		z-index: 1;
 		width: 100vw;
 		height: 0;
-		margin-top: 96px;
+		margin-top: 82px;
 		translate: -50%;
 		pointer-events: none;
 	}
@@ -229,7 +283,7 @@
 
 	@media (min-width: 901px) {
 		h2 {
-			font-size: clamp(34px, 3.6vw, 56px);
+			font-size: clamp(34px, 3.6vw, 52px);
 		}
 
 		.lead {
@@ -255,15 +309,15 @@
 
 	.showcase {
 		position: relative;
-		width: min(920px, 100%);
+		width: min(820px, 100%);
 		margin: 0 auto;
 	}
 
 	.topper {
 		position: relative;
 		z-index: 3;
-		width: min(46%, 300px);
-		margin: -34px auto -20px;
+		width: min(46%, 290px);
+		margin: -34px auto -18px;
 		pointer-events: none;
 	}
 
@@ -274,17 +328,24 @@
 	.stage {
 		position: relative;
 		z-index: 2;
-		padding: 26px 28px 46px;
+		padding: 22px 24px 38px;
+	}
+
+	.well {
+		padding: 6px;
+		border: 0 solid;
+		border-image: url(/img/game/ui/deep.webp) 64 fill / 18px;
+		border-radius: 12px;
 	}
 
 	.screen {
 		position: relative;
 		aspect-ratio: 1496 / 986;
 		border: 3px solid #1a0f07;
-		border-radius: 10px;
+		border-radius: 8px;
 		background: #1c1c1c;
 		overflow: hidden;
-		box-shadow: 0 6px 0 #1a0f07;
+		box-shadow: 0 3px 0 #1a0f07;
 	}
 
 	.screen :is(img, video) {
@@ -292,6 +353,51 @@
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+	}
+
+	.zoom-btn {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+
+	.zoom-tag {
+		position: absolute;
+		right: 10px;
+		bottom: 10px;
+		padding: 5px 10px;
+		border: 2px solid #f4eed6;
+		border-radius: 6px;
+		background: rgb(18 18 20 / 0.88);
+		color: #fff;
+		font: 700 14px/1 var(--ui);
+		opacity: 0;
+		transition: opacity 140ms;
+		pointer-events: none;
+	}
+
+	.zoom-btn:is(:hover, :focus-visible) .zoom-tag {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.zoom-tag {
+			opacity: 0.92;
+		}
+	}
+
+	@media (max-width: 700px) {
+		.zoom-tag {
+			right: 6px;
+			bottom: 6px;
+			padding: 3px 7px;
+			font-size: 11px;
+		}
 	}
 
 	.nav {
@@ -314,18 +420,16 @@
 		border-image-source: url(/img/game/ui/brown-down.webp);
 	}
 
-	.nav svg {
-		width: 24px;
-		height: 24px;
+	.arrow {
 		display: block;
+		width: 20px;
+		height: 22px;
+		object-fit: contain;
+		pointer-events: none;
 	}
 
-	.nav .shade {
-		fill: #1a0f07;
-	}
-
-	.nav .tri {
-		fill: #fffdf4;
+	.arrow.flip {
+		transform: scaleX(-1);
 	}
 
 	.nav.prev,
@@ -353,7 +457,7 @@
 	/* Over the window, which itself is over the grass. */
 	.edge {
 		z-index: 3;
-		margin-top: -32px;
+		margin-top: -28px;
 		gap: 8px;
 	}
 
@@ -363,27 +467,163 @@
 		font-size: 17px;
 	}
 
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 8px 18px;
+		margin-top: 14px;
+	}
+
+	.wave-meter {
+		position: relative;
+		width: 150px;
+		height: 14px;
+		border: 2px solid #17210a;
+		border-radius: 7px;
+		background: #231409;
+		box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.65);
+	}
+
+	.wave-fill {
+		height: 100%;
+		border-radius: 5px;
+		background: linear-gradient(#85ff68, #18b90e 45% 75%, #0a7a08);
+		transition: width 220ms var(--ease);
+	}
+
+	.wave-flag {
+		position: absolute;
+		top: -11px;
+		width: 18px;
+		height: 14px;
+		translate: -50% 0;
+		pointer-events: none;
+	}
+
+	.wave-head {
+		position: absolute;
+		top: 50%;
+		width: 24px;
+		height: 25px;
+		translate: -50% -52%;
+		transition: left 220ms var(--ease);
+		pointer-events: none;
+	}
+
 	.pager {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 14px;
-		margin-top: 12px;
+		gap: 12px;
 	}
 
 	.status {
 		color: var(--soft);
 		font: 700 17px/1.2 var(--ui);
 		text-align: center;
-		min-width: 18ch;
 	}
 
-	.links {
-		margin-top: 4px;
+	.feature-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		min-height: 44px;
+		font: 700 17px/1.2 var(--ui);
+	}
+
+	dialog.lightbox {
+		width: fit-content;
+		max-width: min(94vw, 1140px);
+		max-height: 94svh;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
+		overflow: visible;
+	}
+
+	dialog.lightbox::backdrop {
+		background: rgb(6 12 10 / 0.88);
+	}
+
+	.lightbox-frame {
+		position: relative;
+		padding: 20px 22px 20px;
+	}
+
+	.lightbox-frame .well {
+		width: fit-content;
+		max-width: 100%;
+		margin: 0 auto;
+	}
+
+	.lightbox-img {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		height: auto;
+		max-height: 70svh;
+		margin: 0 auto;
+		border: 3px solid #1a0f07;
+		border-radius: 8px;
+	}
+
+	.lightbox-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 10px 14px;
+		margin-top: 12px;
+	}
+
+	.lightbox-status {
+		color: #fff8df;
+		font: 700 18px/1.2 var(--display);
+		paint-order: stroke fill;
+		-webkit-text-stroke: 3px var(--ink);
 		text-align: center;
 	}
 
-	@media (max-width: 1079px) {
+	.lb-nav {
+		width: 48px;
+		height: 48px;
+	}
+
+	/* Sits on the window's top-right corner, as on the game's dialogs. */
+	.lb-close {
+		position: absolute;
+		top: -18px;
+		right: -18px;
+		width: 56px;
+		height: 56px;
+		min-width: 48px;
+		min-height: 48px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		cursor: pointer;
+	}
+
+	.lb-close img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.lb-close:hover {
+		filter: brightness(1.14);
+	}
+
+	.lb-close:active {
+		filter: brightness(0.82);
+		translate: 0 2px;
+	}
+
+	@media (max-width: 989px) {
 		.nav.prev,
 		.nav.next {
 			display: none;
@@ -391,6 +631,11 @@
 
 		.nav.inline {
 			display: grid;
+		}
+
+		.meta {
+			flex-direction: column;
+			gap: 8px;
 		}
 	}
 
@@ -406,12 +651,17 @@
 
 		.stage {
 			margin-inline: -10px;
-			padding: 20px 20px 44px;
+			padding: 18px 18px 40px;
+		}
+
+		.well {
+			padding: 5px;
+			border-image-width: 12px;
 		}
 
 		.edge {
 			gap: 6px;
-			margin-top: -28px;
+			margin-top: -26px;
 		}
 
 		.edge .press {
@@ -421,8 +671,18 @@
 		}
 
 		.status {
-			min-width: 0;
 			font-size: 16px;
+		}
+
+		.lightbox-frame {
+			padding: 18px 18px 20px;
+		}
+
+		.lb-close {
+			top: -20px;
+			right: -10px;
+			width: 48px;
+			height: 48px;
 		}
 	}
 </style>

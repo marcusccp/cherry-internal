@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import Talker from './Talker.svelte';
 
 	/** Drop a recorded Lua clip in static/media/lua.mp4 (or screenshot in static/img/) and set `video` or `image` below. */
@@ -8,17 +9,52 @@
 		alt: 'Lua script running inside Cherry in PvZ2 Gardendless'
 	};
 
-	const source = `local hud = cherry.hud.text("waves", {
+	const EXAMPLES = [
+		{
+			name: 'wave-hud.lua',
+			source: `local hud = cherry.hud.text("waves", {
   title = "Wave", text = "Waiting"
 })
 
 cherry.on("wave.change", function(w)
   hud:set_text(w.wave .. "/" .. w.waves)
-end)`;
+end)`
+		},
+		{
+			name: 'wave-alert.lua',
+			source: `local mod = cherry.module({
+  id = "wave_alerts", name = "Wave Alerts"
+})
 
-	const TOKEN = /("[^"]*")|\b(local|function|end)\b|\b(cherry|hud|text|on|set_text)(?=[.:(])|(\d+)|([^"\w]+|\w+)/g;
+mod:on("wave.change", function(w)
+  cherry.notify("Wave " .. w.wave .. "/" .. w.waves)
+end)`
+		}
+	];
+
+	const TOKEN = /("[^"]*")|\b(local|function|end)\b|\b(cherry|hud|mod|module|notify|text|on|set_text)(?=[.:(])|(\d+)|([^"\w]+|\w+)/g;
 	const KINDS = ['str', 'kw', 'fn', 'num', 'op'];
-	const lines = source.split('\n').map((line) => [...line.matchAll(TOKEN)].map((m) => ({ text: m[0], kind: KINDS[m.slice(1).findIndex(Boolean)] })));
+	const tokenize = (src: string) => src.split('\n').map((line) => [...line.matchAll(TOKEN)].map((m) => ({ text: m[0], kind: KINDS[m.slice(1).findIndex(Boolean)] })));
+
+	let activeExample = $state(0);
+	let copied = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const currentExample = $derived(EXAMPLES[activeExample]);
+	const lines = $derived(tokenize(currentExample.source));
+
+	async function copyCode() {
+		try {
+			await navigator.clipboard.writeText(currentExample.source);
+			copied = true;
+			clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => (copied = false), 1500);
+		} catch {
+			copied = false;
+		}
+	}
+
+	onDestroy(() => clearTimeout(copyTimer));
 
 	const GUIDES = [
 		['Quickstart', '/docs/quickstart.html'],
@@ -37,7 +73,7 @@ end)`;
 			<div class="card green">
 				<h3>Lua 5.3</h3>
 				<div class="body">
-					<div class="media">
+					<div class="well media">
 						{#if LUA_MEDIA.video}
 							<video autoplay muted loop playsinline poster={LUA_MEDIA.poster} aria-label={LUA_MEDIA.alt}>
 								<source src={LUA_MEDIA.video} />
@@ -46,9 +82,23 @@ end)`;
 							<img src={LUA_MEDIA.image} alt={LUA_MEDIA.alt} loading="lazy" />
 						{:else}
 							<div class="code-card">
-								<div class="tab-bar"><span>wave-hud.lua</span></div>
+								<div class="tab-bar" role="group" aria-label="Lua examples">
+									{#each EXAMPLES as ex, i (ex.name)}
+										<button
+											type="button"
+											class={['code-tab', { active: activeExample === i }]}
+											aria-pressed={activeExample === i}
+											data-sound="page"
+											onclick={() => {
+												activeExample = i;
+												copied = false;
+											}}
+										>{ex.name}</button>
+									{/each}
+									<button type="button" class="copy-btn" data-sound="tick" onclick={copyCode}>{copied ? 'Copied' : 'Copy'}</button>
+								</div>
 								<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need to scroll long lines) -->
-								<pre tabindex="0" aria-label="wave-hud.lua"><code>{#each lines as tokens, index (index)}<span class="line"
+								<pre tabindex="0" aria-label={currentExample.name}><code>{#each lines as tokens, index (index)}<span class="line"
 											>{#each tokens as token, at (at)}<span class={token.kind}>{token.text}</span>{/each}{'\n'}</span
 										>{/each}</code></pre>
 							</div>
@@ -56,7 +106,9 @@ end)`;
 					</div>
 
 					<div class="info">
-						<p>Paste a script into the Executor tab and press Play. Modules can add their own switches under Extensions.</p>
+						<div class="note">
+							<p>Paste a script into the Executor tab and press Play. Modules can add their own switches under Extensions.</p>
+						</div>
 						<ul class="rows">
 							{#each GUIDES as [label, href] (href)}
 								<li><a data-sound="page" {href}>{label}</a></li>
@@ -68,8 +120,8 @@ end)`;
 		</div>
 
 		<div class="edge">
-			<a class="press green" href="/docs/quickstart.html">Read the Lua guide</a>
-			<a class="press dark" href="/docs/playground.html">Open the playground</a>
+			<a class="press green" href="/docs/quickstart.html"><img src="/img/game/ui/book.avif" width="34" height="27" alt="" />Read the Lua guide</a>
+			<a class="press dark" href="/docs/playground.html"><img src="/img/game/ui/plant-food.webp" width="26" height="27" alt="" />Open the playground</a>
 		</div>
 
 		<div class="boss">
@@ -159,10 +211,17 @@ end)`;
 
 	.body {
 		display: grid;
-		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-		gap: 24px 28px;
+		grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+		gap: 24px 26px;
 		align-items: center;
 		padding: 24px 26px 26px;
+	}
+
+	.well {
+		padding: 6px;
+		border: 0 solid;
+		border-image: url(/img/game/ui/deep.webp) 64 fill / 18px;
+		border-radius: 12px;
 	}
 
 	.media :is(video, img) {
@@ -170,35 +229,64 @@ end)`;
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		border: 3px solid #1a0f07;
-		border-radius: 10px;
+		border-radius: 8px;
 		background: #141414;
 		object-fit: cover;
-		box-shadow: 0 6px 0 #1a0f07;
+		box-shadow: 0 4px 0 #1a0f07;
 	}
 
 	.code-card {
 		border: 3px solid #1a0f07;
-		border-radius: 10px;
+		border-radius: 8px;
 		background: #1a1a1b;
 		font-family: var(--app);
-		box-shadow: 0 6px 0 #1a0f07;
+		box-shadow: 0 4px 0 #1a0f07;
 		overflow: hidden;
 	}
 
 	.tab-bar {
+		display: flex;
+		align-items: center;
+		gap: 4px;
 		padding: 6px 8px 0;
 		border-bottom: 1px solid #2c2c2e;
 		background: #121214;
 	}
 
-	.tab-bar span {
-		display: inline-block;
-		padding: 6px 14px 5px;
-		border-bottom: 2px solid var(--cherry);
+	.code-tab {
+		padding: 6px 12px 5px;
+		border: 0;
+		border-bottom: 2px solid transparent;
 		border-radius: 5px 5px 0 0;
+		background: transparent;
+		color: #9b99a2;
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.code-tab:hover {
+		color: #ecebed;
+	}
+
+	.code-tab.active {
+		border-bottom-color: var(--cherry);
 		background: #303034;
 		color: #ecebed;
-		font-size: 13px;
+	}
+
+	.copy-btn {
+		margin: 0 0 4px auto;
+		padding: 4px 10px;
+		border: 1px solid #3c3c40;
+		border-radius: 5px;
+		background: #232326;
+		color: #ecebed;
+		font-size: 12px;
+		cursor: pointer;
+	}
+
+	.copy-btn:hover {
+		background: #323236;
 	}
 
 	pre {
@@ -248,14 +336,20 @@ end)`;
 		color: #e6b065;
 	}
 
+	.note {
+		padding: 16px 20px;
+		border: 0 solid;
+		border-image: url(/img/game/ui/paper.webp) 24 fill / 16px;
+	}
+
 	.info p {
 		color: #453b05;
-		font: 700 22px/1.35 var(--display);
+		font: 700 20px/1.35 var(--display);
 	}
 
 	.rows {
 		grid-template-columns: 1fr;
-		margin-top: 16px;
+		margin-top: 14px;
 	}
 
 	@media (max-width: 820px) {
@@ -270,12 +364,17 @@ end)`;
 			padding: 18px 16px 20px;
 		}
 
+		.well {
+			padding: 5px;
+			border-image-width: 12px;
+		}
+
 		pre {
 			font-size: 12px;
 		}
 
 		.info p {
-			font-size: 20px;
+			font-size: 19px;
 		}
 	}
 </style>
