@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import PlantSprite from './PlantSprite.svelte';
 	import Smasher from './Smasher.svelte';
 
@@ -8,16 +9,26 @@
 		{ name: 'Discord', coin: 'discord', href: 'https://discord.com/users/681045960977285150' }
 	];
 
-	/** Each hit leaves the sign hanging another way. */
-	const TILT = [0, 2.2, -1.5];
 	let hits = $state(0);
+	let crooked = $state(false);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	/** The end he hits drops. A moment later the sign swings back. */
+	function hit() {
+		hits++;
+		crooked = true;
+		clearTimeout(timer);
+		timer = setTimeout(() => (crooked = false), 1900);
+	}
+
+	onDestroy(() => clearTimeout(timer));
 </script>
 
 <section id="about" aria-labelledby="about-heading">
 	<h2 id="about-heading">About me</h2>
 
 	<div class="row">
-		<div class="sign" style:--tilt="{TILT[hits % TILT.length]}deg">
+		<div class={['sign', { crooked }]}>
 			{#key hits}
 				<div class={{ struck: hits > 0 }}>
 					<!-- The window the game shows for a prize: a name on orange, the thing itself behind glass, a few words. -->
@@ -41,7 +52,7 @@
 				</div>
 			{/key}
 		</div>
-		<div class="smasher"><Smasher onhit={() => hits++} /></div>
+		<div class="smasher"><Smasher onhit={hit} /></div>
 	</div>
 </section>
 
@@ -56,16 +67,20 @@
 		text-align: center;
 	}
 
+	/* The sign is in the middle of the page. He stands next to it and does not push it aside. */
 	.row {
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
+		position: relative;
+		width: min(800px, 100%);
+		margin: 0 auto;
 	}
 
 	.sign {
-		width: min(800px, 100%);
-		rotate: var(--tilt);
 		transform-origin: 0 0;
+		transition: rotate 600ms ease-in-out;
+	}
+
+	.sign.crooked {
+		rotate: 2.2deg;
 		transition: rotate 140ms ease-in;
 	}
 
@@ -91,8 +106,10 @@
 
 	.smasher {
 		--s: 0.8;
+		position: absolute;
+		bottom: 6px;
+		left: calc(100% + 18px);
 		z-index: 2;
-		margin: 0 0 6px 18px;
 	}
 
 	.board {
@@ -131,7 +148,7 @@
 	p {
 		padding: 8px 20px 0 0;
 		color: #453b05;
-		font: 700 25px/1.42 var(--display);
+		font: 700 29px/1.4 var(--display);
 		letter-spacing: 0.01em;
 	}
 
@@ -159,18 +176,16 @@
 	}
 
 	/* No room beside the sign, so he stands on top of it. */
-	@media (max-width: 1179px) {
+	@media (max-width: 1259px) {
 		.row {
-			position: relative;
 			margin-top: 190px;
 		}
 
 		.smasher {
 			--s: 0.5;
-			position: absolute;
-			right: max(24px, 50% - 340px);
+			right: 40px;
 			bottom: calc(100% - 9px);
-			margin: 0;
+			left: auto;
 		}
 
 		p {
@@ -181,8 +196,11 @@
 	@media (max-width: 700px) {
 		/* The sign is as wide as the screen here, so it can only lean a little. */
 		.sign {
-			rotate: calc(var(--tilt) * 0.4);
 			transform-origin: 50% 0;
+		}
+
+		.sign.crooked {
+			rotate: 0.9deg;
 		}
 
 		.struck {
