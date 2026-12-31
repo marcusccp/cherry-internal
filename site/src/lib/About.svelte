@@ -1,8 +1,11 @@
 <script lang="ts">
 	import PlantSprite from './PlantSprite.svelte';
 
-	/** Coins for Discord and Facebook are in static/img/game/ui too. They only need an address here. */
-	const LINKS = [{ name: 'GitHub', coin: 'github', href: 'https://github.com/marcusccp' }];
+	const LINKS = [
+		{ name: 'GitHub', coin: 'github', href: 'https://github.com/marcusccp' },
+		{ name: 'Facebook', coin: 'facebook', href: 'https://www.facebook.com/nam.nguyen2208/' },
+		{ name: 'Discord', coin: 'discord', href: 'https://discord.com/users/681045960977285150' }
+	];
 </script>
 
 <section id="about" aria-labelledby="about-heading">
@@ -92,8 +95,8 @@
 	}
 
 	.coin {
-		width: 92px;
-		height: 92px;
+		width: min(92px, 26vw);
+		aspect-ratio: 1;
 		/* The second picture is loaded but not shown, so the change is instant. */
 		background: var(--up) 50% / contain no-repeat, var(--down) 0 0 / 0 0 no-repeat;
 	}

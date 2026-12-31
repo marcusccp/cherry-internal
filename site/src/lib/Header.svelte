@@ -9,10 +9,10 @@
 <header>
 	<a class="home" href="#top" aria-label="Cherry, back to top"><Wordmark color="#fff" /></a>
 	<nav aria-label="Main">
-		<a class="green" href="#menu">Menu</a>
-		<a class="purple" href="#scripts">Scripts</a>
-		<a class="blue" href="/docs/index.html">Docs</a>
-		<a class="red" href="#download">Download</a>
+		<a class="blue" href="#menu">Menu</a>
+		<a class="green" href="#scripts">Scripts</a>
+		<a class="orange" href="/docs/index.html">Docs</a>
+		<a class="yellow" href="#download">Download</a>
 	</nav>
 	{@render children?.()}
 </header>
@@ -66,24 +66,25 @@
 		filter: brightness(1.14);
 	}
 
-	.green {
-		--from: #74b40c;
-		--to: #477a00;
-	}
-
-	.purple {
-		--from: #b82bbb;
-		--to: #651071;
-	}
-
+	/* Same order as the tabs in the game's shop. */
 	.blue {
-		--from: #1a5fd0;
-		--to: #0a3488;
+		--from: #3c74e4;
+		--to: #2450a6;
 	}
 
-	.red {
-		--from: #e2292b;
-		--to: #8f1214;
+	.green {
+		--from: #86ae31;
+		--to: #5a7c1c;
+	}
+
+	.orange {
+		--from: #cf8332;
+		--to: #98581c;
+	}
+
+	.yellow {
+		--from: #eed055;
+		--to: #cfa92f;
 	}
 
 	a:focus-visible {
