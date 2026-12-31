@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Cherry",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "identifier": "com.marcusccp.cherry.loader",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -45,6 +45,12 @@
     ],
     "macOS": {
       "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhCOEVCRDBBMTczNEE0NDIKUldSQ3BEUVhDcjJPaTJRcVptKzZCZENDSFNHcWZVY0NFQlBGbzFva3habHpoQnNnOUt4NWpDcGIK",
+      "endpoints": ["https://github.com/marcusccp/cherry-internal/releases/latest/download/latest.json"]
     }
   }
 }

@@ -1,3 +1,7 @@
+## New in 1.7.1
+
+Cherry Loader updates itself. When you open it, it looks for a newer version, installs it and starts again. If you have 1.7.0, download 1.7.1 once by hand.
+
 ## New in 1.7
 
 - The Lua tab is now Scripts. Run a file in Executor and change its controls in Extensions.
@@ -16,4 +20,6 @@
 - **Linux:** `.AppImage` for any distribution, `.deb` for Debian and Ubuntu, `.rpm` for Fedora and openSUSE. Each comes for x64 and arm64.
 - **GP-Next:** `Cherry-1.7-gpnext.zip`
 
-The apps are not signed, so the first launch is blocked. On a Mac, open System Settings, Privacy & Security, then click Open Anyway. On Windows, click More info, then Run anyway.
+Apple and Microsoft have not certified these apps, so the first launch is blocked. On a Mac, open System Settings, Privacy & Security, then click Open Anyway. On Windows, click More info, then Run anyway.
+
+Every file carries a build certificate from GitHub. To check one: `gh attestation verify <file> -R marcusccp/cherry-internal`

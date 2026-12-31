@@ -24,6 +24,7 @@
 	let busy = $state(false);
 	let progress = $state<28 | 72 | 100>(28);
 	let displayProgress = $state(0);
+	let loaderUpdate = $state<api.LoaderUpdate | null>(null);
 	let resolveProgressFull: (() => void) | undefined;
 	let outro = $state<'none' | 'text' | 'bar' | 'chrome' | 'window'>('none');
 	let app = $state<HTMLDivElement>();
@@ -108,10 +109,10 @@
 		}
 
 		if (desktop && boot.status === 'fulfilled') {
-			const updatePromise = updatePayload();
+			const loaderPromise = boot.value.config.autoUpdate ? updateLoader() : undefined;
 			await swapBootLabel('Checking for updates');
 			if (disposed) return;
-			const [updatedPayload] = await Promise.all([updatePromise, motionDelay(720)]);
+			const [updatedPayload] = await Promise.all([Promise.resolve(loaderPromise).then(updatePayload), motionDelay(720)]);
 			if (disposed) return;
 			if (updatedPayload?.ready) payload = updatedPayload;
 		}
@@ -121,6 +122,16 @@
 		if (disposed) return;
 		bootLabel = '';
 		phase = 'select';
+	}
+
+	async function updateLoader() {
+		try {
+			await api.updateLoader((update) => (loaderUpdate = update));
+		} catch {
+			// Without a connection there is nothing to say. A started update that broke off is worth a word.
+			if (loaderUpdate) errorMessage = 'Update failed. This version still works.';
+		}
+		loaderUpdate = null;
 	}
 
 	async function updatePayload() {
@@ -371,12 +382,19 @@
 		{#if phase === 'boot'}
 			<main class="center">
 				<div class="boot-stage" role="status">
-					{#if bootLabel}
+					{#if loaderUpdate}
+						<p class="boot-label">Updating to v{loaderUpdate.version}</p>
+					{:else if bootLabel}
 						{#key bootLabel}
 							<p class="boot-label" class:exiting={bootState === 'out'}>{bootLabel}</p>
 						{/key}
 					{/if}
 				</div>
+				{#if loaderUpdate}
+					<div class="bar-track" role="progressbar" aria-label="Update progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loaderUpdate.percent}>
+						<div class="bar-fill" style:width="{loaderUpdate.percent}%"></div>
+					</div>
+				{/if}
 			</main>
 		{:else if phase === 'select'}
 			<main class="selection">

@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: mac, os: macos-latest, target: universal-apple-darwin, rust: 'aarch64-apple-darwin,x86_64-apple-darwin', bundles: dmg }
+          - { name: mac, os: macos-latest, target: universal-apple-darwin, rust: 'aarch64-apple-darwin,x86_64-apple-darwin', bundles: 'app,dmg' }
           - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, rust: x86_64-pc-windows-msvc, bundles: nsis }
           - { name: windows-arm64, os: windows-11-arm, target: aarch64-pc-windows-msvc, rust: aarch64-pc-windows-msvc, bundles: nsis }
           - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, rust: x86_64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
@@ -59,7 +59,9 @@ jobs:
             mac)
               pick universal-apple-darwin 'dmg/*.dmg' mac-universal.dmg
               pick aarch64-apple-darwin 'dmg/*.dmg' mac-arm64.dmg
-              pick x86_64-apple-darwin 'dmg/*.dmg' mac-x64.dmg ;;
+              pick x86_64-apple-darwin 'dmg/*.dmg' mac-x64.dmg
+              # What the updater swaps in, on both kinds of Mac.
+              COPYFILE_DISABLE=1 tar -czf out/Cherry-mac-update.tar.gz -C src-tauri/target/universal-apple-darwin/release/bundle/macos Cherry.app ;;
             windows-*)
               pick '${{ matrix.target }}' 'nsis/*-setup.exe' '${{ matrix.name }}-user.exe'
               rm src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe
@@ -82,16 +84,32 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
+      - name: Sign for the updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          test "$(ls out/Cherry-{mac,windows,linux}-* | wc -l)" -eq 14
+          for file in out/Cherry-*; do npx tauri signer sign "$file" > /dev/null; done
+          node .github/latest.mjs out
+          rm out/*.sig
+          cp cherry.js site/static/downloads/Cherry-1.7-gpnext.zip out/
+          (cd out && sha256sum * > SHA256SUMS.txt)
+      # A certificate that ties each file to this repository and this run. Check one with: gh attestation verify <file> -R marcusccp/cherry-internal
+      - uses: actions/attest-build-provenance@v2
+        with: { subject-path: 'out/*' }
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp cherry.js site/static/downloads/Cherry-1.7-gpnext.zip out/
-          (cd out && sha256sum * > SHA256SUMS.txt)
-          test "$(ls out/Cherry-{mac,windows,linux}-* | wc -l)" -eq 13
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" out/* --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file RELEASE.md

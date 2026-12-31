@@ -67,6 +67,15 @@ export const checkForUpdates = () => run<UpdateStatus>('check_for_updates');
 
 export const applyModUpdate = (url: string | null) => run<PayloadInfo>('apply_mod_update', { url });
 
+export type LoaderUpdate = { version: string; percent: number };
+
+/** Restarts the app once a newer loader is installed, so it only comes back when there is none. */
+export async function updateLoader(onprogress: (update: LoaderUpdate) => void) {
+	const { listen } = await import('@tauri-apps/api/event');
+	const stop = await listen<LoaderUpdate>('cherry://update', (event) => onprogress(event.payload));
+	return run<boolean>('update_loader').finally(stop);
+}
+
 type PickOptions = { title: string; directory: boolean; filters?: { name: string; extensions: string[] }[] };
 
 async function pick(options: PickOptions): Promise<string | null> {

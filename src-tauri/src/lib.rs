@@ -15,8 +15,10 @@ use models::{InjectMethod::*, ResolvedPayload, TargetKind, UpdateStatus};
 use std::{
     path::{Path, PathBuf},
     process::Command,
+    time::Duration,
 };
 use tauri::{AppHandle, Emitter, Manager};
+use tauri_plugin_updater::UpdaterExt;
 
 type R<T> = Result<T, String>;
 
@@ -114,6 +116,52 @@ async fn apply_mod_update(app: AppHandle, url: Option<String>) -> R<PayloadInfo>
         &log(&app),
     )
     .await
+}
+
+/// The release manifest lists Windows installs for everyone under their own name, because the plugin
+/// only knows that both came from an NSIS installer.
+fn system_install_target(exe: &Path, program_files: Option<&Path>) -> Option<String> {
+    program_files
+        .is_some_and(|dir| exe.starts_with(dir))
+        .then(|| format!("windows-{}-system", std::env::consts::ARCH))
+}
+
+/// Installs a newer Cherry Loader and restarts into it. Returns false when this one is the newest.
+#[tauri::command]
+async fn update_loader(app: AppHandle) -> R<bool> {
+    if cfg!(debug_assertions) {
+        return Ok(false);
+    }
+    let text = |e: tauri_plugin_updater::Error| e.to_string();
+    let mut updater = app.updater_builder().timeout(Duration::from_secs(8));
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let program_files = std::env::var_os("ProgramFiles").map(PathBuf::from);
+    if let Some(target) = system_install_target(&exe, program_files.as_deref()) {
+        updater = updater.target(target);
+    }
+    let found = updater.build().map_err(text)?.check().await.map_err(text)?;
+    let Some(update) = found else {
+        return Ok(false);
+    };
+    let report = |percent: u64| {
+        let event = serde_json::json!({"version": update.version, "percent": percent});
+        let _ = app.emit("cherry://update", event);
+    };
+    report(0);
+    let (mut received, mut shown) = (0, 0);
+    let progress = |chunk: usize, total: Option<u64>| {
+        received += chunk as u64;
+        let percent = received * 100 / total.unwrap_or(u64::MAX).max(1);
+        if percent > shown {
+            shown = percent;
+            report(percent);
+        }
+    };
+    update
+        .download_and_install(progress, || {})
+        .await
+        .map_err(text)?;
+    app.restart()
 }
 
 /// Accepts only well-formed `https://` URLs with a host and no control characters.
@@ -337,15 +385,34 @@ async fn launch_and_inject(
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             bootstrap,
             inspect_target_path,
             set_local_payload,
             check_for_updates,
             apply_mod_update,
+            update_loader,
             launch_and_inject,
             check_target_running
         ])
         .run(tauri::generate_context!())
         .expect("Failed to run Cherry Loader");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::system_install_target;
+    use std::path::Path;
+
+    #[test]
+    fn only_installs_for_everyone_use_the_system_installer() {
+        let all = Path::new("/Program Files");
+        let system =
+            system_install_target(Path::new("/Program Files/Cherry/cherry.exe"), Some(all));
+        assert!(system.is_some_and(|t| t.starts_with("windows-") && t.ends_with("-system")));
+        let user = Path::new("/Users/dave/AppData/Local/Cherry/cherry.exe");
+        assert_eq!(system_install_target(user, Some(all)), None);
+        assert_eq!(system_install_target(user, None), None);
+    }
 }

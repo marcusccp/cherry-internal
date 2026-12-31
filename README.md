@@ -14,7 +14,9 @@ A mod menu for PvZ2 Gardendless. It changes sun, waves, plants and zombies while
 | Linux x64 | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.rpm) |
 | Linux ARM64 | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-arm64.rpm) |
 
-The apps are not signed, so the first launch is blocked. On a Mac, open System Settings, Privacy & Security, then click Open Anyway. On Windows, click More info, then Run anyway.
+Apple and Microsoft have not certified these apps, so the first launch is blocked. On a Mac, open System Settings, Privacy & Security, then click Open Anyway. On Windows, click More info, then Run anyway.
+
+After that Cherry Loader updates itself when you open it. Every file carries a build certificate from GitHub: `gh attestation verify <file> -R marcusccp/cherry-internal`
 
 ## Use it
 
@@ -33,6 +35,6 @@ npm ci
 npm run tauri -- build
 ```
 
-Push a tag such as `v1.7.0` to build every system and publish a release.
+To release, change the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, then push a tag such as `v1.7.1`. The workflow builds every system, signs the files and publishes them. Installed copies then update themselves. Signing needs the `TAURI_SIGNING_PRIVATE_KEY` secret.
 
 Cherry is a fan project. Plants vs. Zombies and its art belong to Electronic Arts and PopCap, who have not endorsed it. Not affiliated with the PvZ2 Gardendless team.
