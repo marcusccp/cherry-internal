@@ -84,11 +84,11 @@
 				<Talker name="Gargantuar" voice="gargantuar" idle="stomp" src="/img/game/gargantuar.avif" width={583} height={575} side="left" lines={['GRAAAARGH!', 'Van. Smash van.', 'Imp throw self this time.']} />
 			</div>
 		</div>
+		<About />
 		<div class="scene">
 			<div class="army plants"></div>
 			<div class="army zombies"></div>
 			<Download />
-			<About />
 		</div>
 	</div>
 </main>
@@ -182,10 +182,12 @@
 		position: absolute;
 		top: 20px;
 		left: 0;
+		/* Ends with the section, so nobody mistakes them for the zombies behind the fence. */
 		z-index: -1;
-		width: min(50vw, 820px);
+		height: calc(100% - 20px);
+		max-width: 50vw;
 		aspect-ratio: 720 / 1229;
-		background: url(/img/art/plants.avif) 0 0 / 100% auto no-repeat;
+		background: url(/img/art/plants.avif) 0 0 / cover no-repeat;
 		pointer-events: none;
 	}
 
@@ -193,6 +195,7 @@
 		right: 0;
 		left: auto;
 		aspect-ratio: 734 / 1229;
+		background-position: 100% 0;
 		background-image: url(/img/art/zombies.avif);
 	}
 
