@@ -126,6 +126,29 @@ fn system_install_target(exe: &Path, program_files: Option<&Path>) -> Option<Str
         .then(|| format!("windows-{}-system", std::env::consts::ARCH))
 }
 
+/// Newer versions of rpm refuse a package without an rpm signature, and the plugin runs a plain `rpm -U`.
+/// The bytes have passed the updater's own signature check by now, so rpm can skip its own.
+#[cfg(target_os = "linux")]
+fn install_rpm(package: &[u8]) -> R<()> {
+    let file = tempfile::Builder::new()
+        .suffix(".rpm")
+        .tempfile()
+        .map_err(|e| e.to_string())?;
+    std::fs::write(file.path(), package).map_err(|e| e.to_string())?;
+    // pkexec asks for the password in a window. sudo helps where there is none to ask for.
+    let installed = [vec!["pkexec"], vec!["sudo", "-n"]].iter().any(|admin| {
+        Command::new(admin[0])
+            .args(&admin[1..])
+            .args(["rpm", "-U", "--nosignature"])
+            .arg(file.path())
+            .status()
+            .is_ok_and(|status| status.success())
+    });
+    installed
+        .then_some(())
+        .ok_or_else(|| "The package could not be installed.".into())
+}
+
 /// Installs a newer Cherry Loader and restarts into it. Returns false when this one is the newest.
 #[tauri::command]
 async fn update_loader(app: AppHandle) -> R<bool> {
@@ -157,6 +180,12 @@ async fn update_loader(app: AppHandle) -> R<bool> {
             report(percent);
         }
     };
+    #[cfg(target_os = "linux")]
+    if tauri::utils::platform::bundle_type() == Some(tauri::utils::config::BundleType::Rpm) {
+        let package = update.download(progress, || {}).await.map_err(text)?;
+        install_rpm(&package)?;
+        app.restart();
+    }
     update
         .download_and_install(progress, || {})
         .await

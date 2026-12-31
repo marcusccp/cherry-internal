@@ -1,3 +1,7 @@
+## New in 1.7.2
+
+Updates also install on newer versions of Fedora. If you use the `.rpm` of 1.7.1, download this one by hand.
+
 ## New in 1.7.1
 
 Cherry Loader updates itself. When you open it, it looks for a newer version, installs it and starts again. If you have 1.7.0, download 1.7.1 once by hand.

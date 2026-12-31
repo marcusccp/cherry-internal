@@ -4,6 +4,10 @@ type Post = { title: string; date: string; body: string[] };
 // Condensed from CHANGELOG.md and DEVLOG.md in the Cherry repository. Newest first.
 export const CHANGELOG: Release[] = [
 	{
+		version: '1.7.2',
+		changes: ['Updates also install on newer versions of Fedora.']
+	},
+	{
 		version: '1.7.1',
 		changes: ['Cherry Loader updates itself when you open it.']
 	},

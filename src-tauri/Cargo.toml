@@ -1,6 +1,6 @@
 [package]
 name = "cherry-loader"
-version = "1.7.1"
+version = "1.7.2"
 edition = "2021"
 
 [lib]
@@ -23,6 +23,9 @@ sha2 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 dirs = "6"
 tauri-plugin-updater = "2.14.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tempfile = "3"
 
 [profile.release]
 opt-level = "z"
