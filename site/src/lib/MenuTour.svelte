@@ -221,21 +221,10 @@
 		pointer-events: none;
 	}
 
-	.duo::after {
-		position: absolute;
-		right: 0;
-		bottom: -56px;
-		left: 0;
-		height: 84px;
-		background: url(/img/art/grass-trim.avif) 50% 100% / auto 100% repeat-x;
-		mask-image: linear-gradient(#000 70%, transparent);
-		content: '';
-	}
-
 	.dave,
 	.penny {
 		position: absolute;
-		bottom: -26px;
+		bottom: 0;
 	}
 
 	.dave {
@@ -272,10 +261,7 @@
 			margin-top: calc(min(50vw, 290px) + 22px);
 		}
 
-		.dave,
-		.penny {
-			bottom: -24px;
-		}
+
 
 		.dave {
 			--h: min(50vw, 290px);
@@ -523,7 +509,7 @@
 	/* The game's other close button: an arched tab standing on the window's top edge. */
 	.lb-close {
 		position: absolute;
-		right: 34px;
+		right: 54px;
 		bottom: calc(100% - 3px);
 		width: var(--tab);
 		padding: 0;
@@ -601,7 +587,7 @@
 		}
 
 		.lb-close {
-			right: 22px;
+			right: 34px;
 		}
 	}
 

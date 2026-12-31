@@ -63,11 +63,8 @@
 
 <dialog bind:this={dialog} aria-labelledby="pause-title" onclose={() => (open = false)} onclick={(event) => event.target === dialog && (open = false)}>
 	<h2 id="pause-title">Game Paused</h2>
-	<img class="topper" src="/img/game/ui/topper.webp" width="670" height="193" alt="" />
+	<div class="boss" aria-hidden="true"><img src="/img/game/zomboss.avif" width="354" height="589" alt="" /></div>
 	<div class="board">
-		<button type="button" class="close-x" aria-label="Close" data-sound="menu-off" onclick={() => (open = false)}>
-			<img src="/img/game/ui/close.webp" width="52" height="52" alt="" />
-		</button>
 		<label>Sound FX <input type="range" min="0" max="1" step="0.05" bind:value={sound.volume} onchange={save} style:--at="{sound.volume * 100}%" /></label>
 		<div class="worlds" role="group" aria-label="Lawn world">
 			<span class="world-lbl">Lawn</span>
@@ -115,43 +112,39 @@
 	}
 
 	h2 {
+		margin-bottom: 4px;
 		font-size: 44px;
+	}
+
+	/* Dr. Zomboss rises over the board out of a puff of his own purple fog, the way he opens the game's pause screen. */
+	.boss {
+		position: relative;
+		z-index: 0;
+		width: fit-content;
+		margin: 0 auto -52px;
+	}
+
+	.boss::before {
+		position: absolute;
+		inset: auto -40% 6px;
+		height: 120px;
+		background: radial-gradient(60% 100% at 50% 100%, rgb(150 70 200 / 0.75), rgb(120 50 170 / 0.35) 55%, transparent 72%);
+		content: '';
+	}
+
+	.boss img {
+		position: relative;
+		display: block;
+		width: auto;
+		height: 196px;
+		margin: 0 auto;
+		filter: drop-shadow(0 6px 6px rgb(8 6 16 / 0.5));
 	}
 
 	.board {
 		position: relative;
-		padding: 64px 48px 62px;
-	}
-
-	.close-x {
-		position: absolute;
-		top: -18px;
-		right: -16px;
-		z-index: 3;
-		width: 52px;
-		height: 52px;
-		min-width: 48px;
-		min-height: 48px;
-		padding: 0;
-		border: 0;
-		border-radius: 50%;
-		background: none;
-		cursor: pointer;
-	}
-
-	.close-x img {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	.close-x:hover {
-		filter: brightness(1.14);
-	}
-
-	.close-x:active {
-		filter: brightness(0.82);
-		translate: 0 2px;
+		z-index: 1;
+		padding: 34px 48px 62px;
 	}
 
 	.rows {
@@ -246,8 +239,12 @@
 			font-size: 30px;
 		}
 
-		.topper {
-			display: none;
+		.boss img {
+			height: 130px;
+		}
+
+		.boss {
+			margin-bottom: -34px;
 		}
 
 		.board {
@@ -257,14 +254,11 @@
 
 	@media (max-width: 480px) {
 		.board {
-			padding: 48px 28px 56px;
+			padding: 34px 28px 56px;
 		}
 
-		.close-x {
-			top: -14px;
-			right: -8px;
-			width: 48px;
-			height: 48px;
+		.boss img {
+			height: 158px;
 		}
 
 		.world-tile {

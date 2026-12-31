@@ -89,6 +89,19 @@
 		overflow: hidden;
 	}
 
+	/* The lawn ends in a strip of grass before the night garden below. */
+	.hero::after {
+		position: absolute;
+		right: 0;
+		bottom: -1px;
+		left: 0;
+		z-index: 3;
+		height: clamp(56px, 6vw, 82px);
+		background: url(/img/art/grass-trim.avif) 50% 100% / auto 100% repeat-x;
+		pointer-events: none;
+		content: '';
+	}
+
 	.pause {
 		width: 52px;
 		height: 52px;
