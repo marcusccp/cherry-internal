@@ -21,35 +21,21 @@ end)`;
 	const lines = source.split('\n').map((line) => [...line.matchAll(TOKEN)].map((m) => ({ text: m[0], kind: KINDS[m.slice(1).findIndex(Boolean)] })));
 
 	const GUIDES = [
-		['Quickstart guide', '/docs/quickstart.html'],
-		['Lua playground', '/docs/playground.html'],
-		['Wave & HUD examples', '/docs/extensions.html'],
-		['Full Lua SDK', '/docs/cherry.lua']
+		['Quickstart', '/docs/quickstart.html'],
+		['Browser playground', '/docs/playground.html'],
+		['Build an extension', '/docs/extensions.html'],
+		['Lua SDK file', '/docs/cherry.lua']
 	];
 </script>
 
 <section id="scripts" aria-labelledby="scripts-heading">
 	<h2 id="scripts-heading">Write your own mods in Lua</h2>
-	<p class="lead">Built-in Lua 5.3 for custom HUDs, wave hooks, and commands.</p>
+	<p class="lead">Cherry has Lua 5.3 built in. Read wave and lawn events, or draw your own counters on screen.</p>
 
 	<div class="stage">
-		<div class="boss">
-			<Talker
-				name="Dr. Zomboss"
-				voice="zomboss"
-				side="left"
-				art={{ src: '/img/game/zomboss.avif', width: 354, height: 589 }}
-				lines={[
-					'So this is where you change the rules. My zombies would like a word.',
-					'I earned my doctorate in thanatology in only two weeks. You needed a mod menu.',
-					'Stop poking the robot. It was expensive.'
-				]}
-			/>
-		</div>
-
 		<div class="board">
 			<div class="card green">
-				<h3>Built-in Lua 5.3</h3>
+				<h3>Lua 5.3</h3>
 				<div class="body">
 					<div class="media">
 						{#if LUA_MEDIA.video}
@@ -70,7 +56,7 @@ end)`;
 					</div>
 
 					<div class="info">
-						<p>Hook into waves, plants and zombies from inside the game. Load scripts straight from the Executor tab and bind them to hotkeys.</p>
+						<p>Paste a script into the Executor tab and press Play. Modules can add their own switches under Extensions.</p>
 						<ul class="rows">
 							{#each GUIDES as [label, href] (href)}
 								<li><a data-sound="page" {href}>{label}</a></li>
@@ -83,15 +69,35 @@ end)`;
 
 		<div class="edge">
 			<a class="press green" href="/docs/quickstart.html">Read the Lua guide</a>
-			<a class="press purple" href="/docs/playground.html">Open the playground</a>
+			<a class="press dark" href="/docs/playground.html">Open the playground</a>
+		</div>
+
+		<div class="boss">
+			<Talker
+				name="Dr. Zomboss"
+				voice="zomboss"
+				side="left"
+				art={{ src: '/img/game/zomboss.avif', width: 354, height: 589 }}
+				lines={[
+					'So this is where you change the rules. My zombies would like a word.',
+					'I earned my doctorate in thanatology in only two weeks. You needed a mod menu.',
+					'Stop poking the robot. It was expensive.'
+				]}
+			/>
 		</div>
 	</div>
 </section>
 
 <style>
 	section {
-		width: min(1040px, var(--page));
+		width: var(--page);
 		margin: var(--gap) auto 0;
+	}
+
+	h2,
+	.lead {
+		margin-inline: auto;
+		text-align: center;
 	}
 
 	.lead {
@@ -103,36 +109,39 @@ end)`;
 
 	.stage {
 		position: relative;
-		margin-top: 34px;
+		width: min(920px, 100%);
+		margin: 28px auto 0;
 	}
 
-	/* Zomboss stands on the wooden frame's right corner. */
+	/* Zomboss stands beside the right edge of the frame on wide screens, matching Gargantuar in About me. */
 	.boss {
-		--h: clamp(280px, 24vw, 370px);
+		--h: clamp(220px, 19vw, 270px);
 		position: absolute;
-		right: 28px;
-		bottom: calc(100% - 10px);
+		bottom: 18px;
+		left: calc(100% + 10px);
 		z-index: 2;
 	}
 
-	@media (min-width: 701px) {
-		section {
-			margin-top: calc(var(--gap) + 40px);
+	@media (max-width: 1259px) {
+		.stage {
+			margin-top: 172px;
 		}
 
-		h2,
-		.lead {
-			max-width: min(58ch, 100% - 270px);
+		.boss {
+			--h: 175px;
+			right: 20px;
+			bottom: calc(100% - 10px);
+			left: auto;
 		}
 	}
 
 	@media (max-width: 700px) {
 		.stage {
-			margin-top: 236px;
+			margin-top: 148px;
 		}
 
 		.boss {
-			--h: 220px;
+			--h: 150px;
 			right: 12px;
 		}
 	}

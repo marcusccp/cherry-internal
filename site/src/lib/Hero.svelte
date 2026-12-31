@@ -46,7 +46,7 @@
 	<div class="stage">
 		<div class="copy">
 			<h1><span>The mod menu for</span> <span>PvZ2 Gardendless</span></h1>
-			<p>Mod menu and Lua engine for PvZ2 Gardendless.</p>
+			<p>Runs on Mac, Windows, Linux and in your browser. Change the game while you play or write your own Lua scripts.</p>
 			<div class="actions">
 				<a class="press" href="#download">Download Cherry</a>
 				<a class="press dark" href="/docs/start.html"><img src="/img/game/ui/book.avif" width="38" height="30" alt="" />Read the guide</a>
@@ -62,17 +62,14 @@
 				style:--gx="{gx.toFixed(1)}%"
 				style:--gy="{gy.toFixed(1)}%"
 			>
-				<img class="topper" src="/img/game/ui/topper.webp" width="670" height="193" alt="" />
-				<div class="board">
-					<div class={['viewport', { shot: !HERO_MEDIA.video }]}>
-						{#if HERO_MEDIA.video}
-							<video autoplay muted loop playsinline poster={HERO_MEDIA.poster} aria-label={HERO_MEDIA.alt}>
-								<source src={HERO_MEDIA.video} />
-							</video>
-						{:else}
-							<img src={HERO_MEDIA.poster} alt={HERO_MEDIA.alt} width="1496" height="986" fetchpriority="high" />
-						{/if}
-					</div>
+				<div class={['viewport', { shot: !HERO_MEDIA.video }]}>
+					{#if HERO_MEDIA.video}
+						<video autoplay muted loop playsinline poster={HERO_MEDIA.poster} aria-label={HERO_MEDIA.alt}>
+							<source src={HERO_MEDIA.video} />
+						</video>
+					{:else}
+						<img src={HERO_MEDIA.poster} alt={HERO_MEDIA.alt} width="1496" height="986" fetchpriority="high" />
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -158,30 +155,15 @@
 		transition-duration: 90ms;
 	}
 
-	.topper {
-		position: relative;
-		z-index: 2;
-		width: min(56%, 340px);
-		margin: 0 auto -22px;
-		transform: translateZ(16px);
-		pointer-events: none;
-	}
-
-	.board {
-		padding: 36px 38px;
-		transform-style: preserve-3d;
-		filter: drop-shadow(0 24px 30px rgb(6 14 4 / 0.6)) drop-shadow(0 8px 0 rgb(18 10 4 / 0.68));
-	}
-
 	.viewport {
 		position: relative;
 		aspect-ratio: 16 / 9;
-		border: 3px solid #1a0f07;
-		border-radius: 10px;
+		border: 2px solid #2b2323;
+		border-radius: 12px;
 		background: #1c1c1c;
 		overflow: hidden;
 		transform: translateZ(8px);
-		box-shadow: 0 6px 0 #1a0f07;
+		box-shadow: 0 28px 48px rgb(6 14 4 / 0.65), 0 10px 0 rgb(12 10 10 / 0.72);
 	}
 
 	.viewport.shot {
@@ -235,7 +217,6 @@
 		}
 
 		.tilt,
-		.topper,
 		.viewport {
 			transform: none;
 		}
@@ -243,21 +224,10 @@
 		.viewport::after {
 			display: none;
 		}
-
-		.topper {
-			margin-bottom: -18px;
-		}
-
-		.board {
-			margin-inline: -6px;
-			padding: 24px;
-			filter: drop-shadow(0 16px 20px rgb(6 14 4 / 0.55));
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.tilt,
-		.topper,
 		.viewport {
 			transform: none;
 		}

@@ -9,10 +9,10 @@
 	import { onMount } from 'svelte';
 
 	const SITE = 'https://cherry-gardendless.netlify.app';
-	const TITLE = 'Cherry — PvZ2 Gardendless';
-	const ABOUT = 'Cherry is a free mod menu, cross-platform loader, and Lua scripting engine for PvZ2 Gardendless.';
-	const OG_TITLE = 'PvZ2 Gardendless Mod Menu';
-	const OG_ABOUT = 'Free mod menu, cross-platform loader, and Lua 5.3 scripting engine for PvZ2 Gardendless.';
+	const TITLE = 'Cherry: PvZ2 Gardendless';
+	const ABOUT = 'Free mod menu for PvZ2 Gardendless on Mac, Windows, Linux and the web. Change sun, spawns, speed and ESP, or write Lua scripts.';
+	const OG_TITLE = 'PvZ2 Gardendless mod menu';
+	const OG_ABOUT = 'Runs on Mac, Windows, Linux and play.pvzge.com. Change sun, spawns, ESP and game speed, or write Lua scripts.';
 
 	const FACTS = {
 		'@context': 'https://schema.org',
