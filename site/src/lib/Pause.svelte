@@ -2,7 +2,7 @@
 	import { save, sound } from './sound.svelte';
 
 	/** The game's pause menu. It holds the site's links too, since small screens have no room for them in the header. */
-	let { open = $bindable(false), onrestart }: { open?: boolean; onrestart: () => void } = $props();
+	let { open = $bindable(false), onrestart }: { open?: boolean; onrestart?: () => void } = $props();
 
 	let dialog = $state<HTMLDialogElement>();
 
@@ -19,7 +19,7 @@
 	];
 
 	function restart() {
-		onrestart();
+		onrestart?.();
 		open = false;
 	}
 </script>
@@ -34,7 +34,9 @@
 		</nav>
 	</div>
 	<div class="edge">
-		<button type="button" class="press purple" data-sound="restart" onclick={restart}>Restart</button>
+		{#if onrestart}
+			<button type="button" class="press purple" data-sound="restart" onclick={restart}>Restart</button>
+		{/if}
 		<!-- svelte-ignore a11y_autofocus (the way out of the menu gets the focus, as in the game) -->
 		<button type="button" class="press dark" data-sound="resume" autofocus onclick={() => (open = false)}>Resume</button>
 	</div>

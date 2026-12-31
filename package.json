@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "obfuscate": "node --max-old-space-size=8192 scripts/obfuscate.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "@sveltejs/kit": "^2",
     "@sveltejs/vite-plugin-svelte": "^5",
     "@tauri-apps/cli": "^2",
+    "javascript-obfuscator": "^5.12.4",
     "svelte": "^5",
     "svelte-check": "^4",
     "typescript": "^5.7",

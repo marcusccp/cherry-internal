@@ -148,12 +148,15 @@ pub async fn check_mod(
                 .map_err(|e| format!("Cannot read remote Cherry payload: {e}"))?;
             let remote = payload::validate(bytes.to_vec())?;
             let hash = payload::sha256(&remote.bytes);
-            let current = payload::active_payload(dir, cfg, resource_dir);
+            let remote_meta = payload::PayloadMeta {
+                sha256: hash,
+                version: remote.version.clone(),
+                is_zip: remote.is_zip,
+            };
+            let current = payload::active_payload_meta(dir, cfg, resource_dir);
             // A stale hosted script must never replace a newer active one.
-            let available = current.is_none_or(|current| {
-                payload::sha256(&current.bytes) != hash
-                    && !payload::is_newer_version(&remote, &current)
-            });
+            let available = current
+                .is_none_or(|current| current.sha256 != hash && !payload::is_newer_meta(&remote_meta, &current));
             (remote.version, hash, available)
         }
         StatusCode::NOT_FOUND => {

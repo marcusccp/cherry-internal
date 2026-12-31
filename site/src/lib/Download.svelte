@@ -8,7 +8,7 @@
 			name: 'Mac',
 			title: 'Cherry Loader for Mac',
 			first: 'Apple has not certified the app, so the first launch is blocked. Open System Settings, Privacy & Security, then click Open Anyway.',
-			files: [['universal', 'Universal'], ['arm64', 'Apple silicon'], ['x64', 'Intel']]
+			files: [['universal', 'Universal'], ['arm64', 'Apple Silicon'], ['x64', 'Intel']]
 		},
 		{
 			id: 'windows',

@@ -1,7 +1,9 @@
 use crate::{
+    guard,
     models::{AppConfig, PayloadInfo, ResolvedPayload},
     util::{self, atomic_write, hex_lower},
 };
+use flate2::read::DeflateDecoder;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -14,8 +16,13 @@ use std::{
 };
 use zip::{ZipArchive, ZipWriter};
 
+mod embedded {
+    include!(concat!(env!("OUT_DIR"), "/embedded_payload.rs"));
+}
+
 type R<T> = Result<T, String>;
 const CACHE: &str = "cached-cherry.payload";
+const CACHE_MAGIC: &[u8; 5] = b"CHRY\x01";
 const META: &str = "remote-meta.json";
 const BOM: char = '\u{feff}';
 const NO_SCRIPT: &str = "Select a non-empty UTF-8 Cherry script or GP-Next ZIP pack.";
@@ -25,6 +32,13 @@ static CACHE_LOCK: Mutex<()> = Mutex::new(());
 /// Payload, `updated_at` (remote cache only) and the local path (local mode only).
 type Source = (ResolvedPayload, Option<String>, Option<PathBuf>);
 
+#[derive(Debug, Clone)]
+pub struct PayloadMeta {
+    pub sha256: [u8; 32],
+    pub version: Option<String>,
+    pub is_zip: bool,
+}
+
 #[derive(Serialize, Deserialize)]
 pub struct RemoteMeta {
     pub updated_at: String,
@@ -33,6 +47,134 @@ pub struct RemoteMeta {
     pub etag: Option<String>,
     #[serde(default)]
     pub sha256_short: Option<String>,
+}
+
+fn reconstruct_master_key() -> [u8; 32] {
+    let mut key = [0u8; 32];
+    for share in &embedded::KEY_SHARES {
+        for (dst, &s) in key.iter_mut().zip(share.iter()) {
+            *dst ^= s;
+        }
+    }
+    key
+}
+
+fn derive_cache_key() -> [u8; 32] {
+    let mut master = reconstruct_master_key();
+    let mut h = Sha256::new();
+    h.update(master);
+    h.update(b"cherry-cache-v1");
+    guard::wipe_bytes(&mut master);
+    h.finalize().into()
+}
+
+fn decode_bound_pubkey() -> Vec<u8> {
+    embedded::PUBKEY_BOUND_ENC
+        .iter()
+        .enumerate()
+        .map(|(i, &b)| b ^ embedded::STR_MASK[i & 31])
+        .collect()
+}
+
+pub fn embedded_meta() -> PayloadMeta {
+    PayloadMeta {
+        sha256: embedded::EMBEDDED_SHA256,
+        version: embedded::EMBEDDED_VERSION.map(str::to_owned),
+        is_zip: false,
+    }
+}
+
+pub fn embedded_payload_info(cfg: &AppConfig) -> PayloadInfo {
+    PayloadInfo {
+        source_mode: cfg.payload_mode.clone(),
+        local_path: None,
+        remote_url: cfg.remote_payload_url.clone(),
+        ready: true,
+        version: embedded::EMBEDDED_VERSION.map(str::to_owned),
+        sha256_short: Some(digest_short(&embedded::EMBEDDED_SHA256)),
+        size_bytes: Some(embedded::EMBEDDED_SIZE),
+        is_gpnext_zip: false,
+        updated_at: None,
+        error: None,
+    }
+}
+
+/// Decrypts, authenticates, and inflates the embedded payload strictly on demand.
+pub fn decrypt_embedded_payload() -> R<ResolvedPayload> {
+    guard::verify_runtime_or_abort();
+    let mut master = reconstruct_master_key();
+    let mut pubkey = decode_bound_pubkey();
+    let expected_mac = guard::compute_mac(
+        &master,
+        b"cherry-embed-mac-v1",
+        &embedded::EMBEDDED_NONCE,
+        embedded::EMBEDDED_CIPHERTEXT,
+        &pubkey,
+    );
+    guard::wipe_bytes(&mut pubkey);
+    if !guard::ct_eq(&expected_mac, &embedded::EMBEDDED_MAC) {
+        guard::wipe_bytes(&mut master);
+        return Err("Embedded payload integrity check failed.".into());
+    }
+    let mut compressed = embedded::EMBEDDED_CIPHERTEXT.to_vec();
+    guard::ctr_xor(&master, &embedded::EMBEDDED_NONCE, &mut compressed);
+    guard::wipe_bytes(&mut master);
+
+    let mut decoder = DeflateDecoder::new(compressed.as_slice());
+    let mut plain = Vec::with_capacity(embedded::EMBEDDED_SIZE as usize);
+    let read_res = decoder.read_to_end(&mut plain);
+    guard::wipe_bytes(&mut compressed);
+    if let Err(e) = read_res {
+        guard::wipe_bytes(&mut plain);
+        return Err(format!("Cannot unpack embedded payload: {e}"));
+    }
+    let hash = sha256(&plain);
+    if !guard::ct_eq(&hash, &embedded::EMBEDDED_SHA256) {
+        guard::wipe_bytes(&mut plain);
+        return Err("Embedded payload digest mismatch.".into());
+    }
+    validate(plain)
+}
+
+fn encrypt_cache_blob(plain: &[u8]) -> Vec<u8> {
+    let mut key = derive_cache_key();
+    let mut nonce = [0u8; 16];
+    guard::fill_random(&mut nonce);
+    let mut ct = plain.to_vec();
+    guard::ctr_xor(&key, &nonce, &mut ct);
+    let mac = guard::compute_mac(&key, b"cherry-cache-mac-v1", &nonce, &ct, CACHE_MAGIC);
+    guard::wipe_bytes(&mut key);
+
+    let mut out = Vec::with_capacity(CACHE_MAGIC.len() + 16 + 32 + ct.len());
+    out.extend_from_slice(CACHE_MAGIC);
+    out.extend_from_slice(&nonce);
+    out.extend_from_slice(&mac);
+    out.extend_from_slice(&ct);
+    out
+}
+
+fn decrypt_cache_blob(blob: &[u8]) -> R<Vec<u8>> {
+    let header_len = CACHE_MAGIC.len() + 16 + 32;
+    if blob.len() < header_len || &blob[..CACHE_MAGIC.len()] != CACHE_MAGIC {
+        return Err("Cached payload is corrupt or tampered.".into());
+    }
+    let nonce: [u8; 16] = blob[CACHE_MAGIC.len()..CACHE_MAGIC.len() + 16]
+        .try_into()
+        .map_err(|_| "Invalid cached nonce.")?;
+    let stored_mac: [u8; 32] = blob[CACHE_MAGIC.len() + 16..header_len]
+        .try_into()
+        .map_err(|_| "Invalid cached MAC.")?;
+    let mut key = derive_cache_key();
+    let ct = &blob[header_len..];
+    let mac = guard::compute_mac(&key, b"cherry-cache-mac-v1", &nonce, ct, CACHE_MAGIC);
+    if !guard::ct_eq(&mac, &stored_mac) {
+        guard::wipe_bytes(&mut key);
+        return Err("Cached payload integrity check failed.".into());
+    }
+    let mut plain = ct.to_vec();
+    guard::ctr_xor(&key, &nonce, &mut plain);
+    guard::wipe_bytes(&mut key);
+    Ok(plain)
 }
 
 fn read_config(dir: &Path) -> Option<AppConfig> {
@@ -222,11 +364,8 @@ fn version_rank(v: &str) -> Option<(Vec<u64>, bool)> {
     Some((numbers, clean))
 }
 
-pub fn is_newer_version(saved: &ResolvedPayload, shipped: &ResolvedPayload) -> bool {
-    if saved.is_zip || shipped.is_zip {
-        return false;
-    }
-    match (saved.version.as_deref(), shipped.version.as_deref()) {
+fn is_newer_version_str(old: Option<&str>, new: Option<&str>) -> bool {
+    match (old, new) {
         (None, Some(_)) => true,
         (Some(old), Some(new)) => {
             crate::updater::is_newer_semver(old, new)
@@ -236,15 +375,32 @@ pub fn is_newer_version(saved: &ResolvedPayload, shipped: &ResolvedPayload) -> b
     }
 }
 
+pub fn is_newer_version(saved: &ResolvedPayload, shipped: &ResolvedPayload) -> bool {
+    if saved.is_zip || shipped.is_zip {
+        return false;
+    }
+    is_newer_version_str(saved.version.as_deref(), shipped.version.as_deref())
+}
+
+pub fn is_newer_meta(saved: &PayloadMeta, shipped: &PayloadMeta) -> bool {
+    if saved.is_zip || shipped.is_zip {
+        return false;
+    }
+    is_newer_version_str(saved.version.as_deref(), shipped.version.as_deref())
+}
+
 pub fn read_cached_payload(dir: &Path) -> R<(ResolvedPayload, RemoteMeta)> {
     let _guard = CACHE_LOCK.lock().map_err(|e| e.to_string())?;
     let meta = fs::read(dir.join(META))
         .ok()
         .and_then(|b| serde_json::from_slice(&b).ok())
         .ok_or("Download the remote payload first.")?;
-    let bytes =
+    let blob =
         fs::read(dir.join(CACHE)).map_err(|e| format!("Cannot read cached payload: {e}"))?;
-    Ok((validate(bytes)?, meta))
+    let mut plain = decrypt_cache_blob(&blob)?;
+    let validated = validate(std::mem::take(&mut plain));
+    guard::wipe_bytes(&mut plain);
+    Ok((validated?, meta))
 }
 
 pub fn sha256(bytes: &[u8]) -> [u8; 32] {
@@ -265,9 +421,10 @@ fn resolve(dir: &Path, cfg: &AppConfig, resource_dir: Option<&Path>) -> R<Source
             if let Some(saved_str) = cfg.local_payload_path.as_ref() {
                 let saved_path = PathBuf::from(saved_str);
                 if !saved_path.is_file() {
-                    if let Some(fallback) = resolve_bundled_fallback(dir, resource_dir) {
-                        return Ok((local(&fallback)?, None, Some(fallback)));
+                    if let Some(sp) = shipped_bundle(resource_dir) {
+                        return Ok((local(&sp)?, None, Some(sp)));
                     }
+                    return Ok((decrypt_embedded_payload()?, None, None));
                 }
                 let saved = local(&saved_path)?;
                 if let Some(sp) = shipped_bundle(resource_dir).filter(|p| p != &saved_path) {
@@ -276,12 +433,17 @@ fn resolve(dir: &Path, cfg: &AppConfig, resource_dir: Option<&Path>) -> R<Source
                             return Ok((shipped, None, Some(sp)));
                         }
                     }
+                } else if !saved.is_zip
+                    && is_newer_version_str(saved.version.as_deref(), embedded::EMBEDDED_VERSION)
+                {
+                    return Ok((decrypt_embedded_payload()?, None, None));
                 }
                 return Ok((saved, None, Some(saved_path)));
             }
-            let path = resolve_bundled_fallback(dir, resource_dir)
-                .ok_or("Select a local Cherry script or GP-Next ZIP pack.")?;
-            Ok((local(&path)?, None, Some(path)))
+            if let Some(sp) = shipped_bundle(resource_dir) {
+                return Ok((local(&sp)?, None, Some(sp)));
+            }
+            Ok((decrypt_embedded_payload()?, None, None))
         }
         "remote" => {
             let (payload, meta) = read_cached_payload(dir)?;
@@ -314,6 +476,74 @@ pub fn active_payload(
     resource_dir: Option<&Path>,
 ) -> Option<ResolvedPayload> {
     resolve(dir, cfg, resource_dir).ok().map(|source| source.0)
+}
+
+/// Lightweight active payload metadata that avoids decrypting the embedded payload into memory.
+pub fn active_payload_meta(
+    dir: &Path,
+    cfg: &AppConfig,
+    resource_dir: Option<&Path>,
+) -> Option<PayloadMeta> {
+    match cfg.payload_mode.as_str() {
+        "local" => {
+            if let Some(saved_str) = cfg.local_payload_path.as_ref() {
+                let saved_path = PathBuf::from(saved_str);
+                if !saved_path.is_file() {
+                    if let Some(sp) = shipped_bundle(resource_dir) {
+                        let p = local(&sp).ok()?;
+                        return Some(PayloadMeta {
+                            sha256: sha256(&p.bytes),
+                            version: p.version,
+                            is_zip: p.is_zip,
+                        });
+                    }
+                    return Some(embedded_meta());
+                }
+                let saved = local(&saved_path).ok()?;
+                if let Some(sp) = shipped_bundle(resource_dir).filter(|p| p != &saved_path) {
+                    if let Ok(shipped) = local(&sp) {
+                        if is_newer_version(&saved, &shipped) {
+                            return Some(PayloadMeta {
+                                sha256: sha256(&shipped.bytes),
+                                version: shipped.version,
+                                is_zip: shipped.is_zip,
+                            });
+                        }
+                    }
+                } else if !saved.is_zip
+                    && is_newer_version_str(saved.version.as_deref(), embedded::EMBEDDED_VERSION)
+                {
+                    return Some(embedded_meta());
+                }
+                return Some(PayloadMeta {
+                    sha256: sha256(&saved.bytes),
+                    version: saved.version,
+                    is_zip: saved.is_zip,
+                });
+            }
+            if let Some(sp) = shipped_bundle(resource_dir) {
+                let p = local(&sp).ok()?;
+                return Some(PayloadMeta {
+                    sha256: sha256(&p.bytes),
+                    version: p.version,
+                    is_zip: p.is_zip,
+                });
+            }
+            Some(embedded_meta())
+        }
+        "remote" => {
+            let (payload, meta) = read_cached_payload(dir).ok()?;
+            if meta.source_url != cfg.remote_payload_url {
+                return None;
+            }
+            Some(PayloadMeta {
+                sha256: sha256(&payload.bytes),
+                version: payload.version,
+                is_zip: payload.is_zip,
+            })
+        }
+        _ => None,
+    }
 }
 
 /// GP-Next loads only root manifests, so a single top-level folder is unwrapped. The ZIP must
@@ -382,6 +612,30 @@ fn info(cfg: &AppConfig, source: R<Source>) -> PayloadInfo {
 }
 
 pub fn get_payload_info(dir: &Path, cfg: &AppConfig, resource_dir: Option<&Path>) -> PayloadInfo {
+    if cfg.payload_mode == "local"
+        && cfg.local_payload_path.is_none()
+        && shipped_bundle(resource_dir).is_none()
+    {
+        return embedded_payload_info(cfg);
+    }
+    if cfg.payload_mode == "local" {
+        if let Some(saved_str) = cfg.local_payload_path.as_ref() {
+            let saved_path = PathBuf::from(saved_str);
+            if !saved_path.is_file() && shipped_bundle(resource_dir).is_none() {
+                return embedded_payload_info(cfg);
+            }
+            if let Ok(saved) = local(&saved_path) {
+                if shipped_bundle(resource_dir)
+                    .filter(|p| p != &saved_path)
+                    .is_none()
+                    && !saved.is_zip
+                    && is_newer_version_str(saved.version.as_deref(), embedded::EMBEDDED_VERSION)
+                {
+                    return embedded_payload_info(cfg);
+                }
+            }
+        }
+    }
     info(cfg, resolve(dir, cfg, resource_dir))
 }
 
@@ -439,6 +693,7 @@ pub async fn fetch_remote_payload(
         sha256_short: Some(sha256_short(&payload.bytes)),
     };
     let json = serde_json::to_vec(&meta).map_err(|e| e.to_string())?;
+    let encrypted = encrypt_cache_blob(&payload.bytes);
     let _guard = CACHE_LOCK.lock().map_err(|e| e.to_string())?;
     // An interrupted update must never pair a new script with the previous URL.
     match fs::remove_file(dir.join(META)) {
@@ -447,7 +702,7 @@ pub async fn fetch_remote_payload(
         }
         _ => {}
     }
-    write_file(dir, CACHE, &payload.bytes)?;
+    write_file(dir, CACHE, &encrypted)?;
     write_file(dir, META, &json)?;
     let updated = AppConfig {
         payload_mode: "remote".into(),

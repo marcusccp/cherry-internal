@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": [
+      "resources/libcherry_wk_hook.dylib"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Seed } from './lawn.svelte';
+	export type Seed = 'peashooter' | 'sunflower' | 'wallnut' | 'cherry';
 
 	let { seed, frame = 0, busy = false }: { seed: Seed; frame?: number; busy?: boolean } = $props();
 

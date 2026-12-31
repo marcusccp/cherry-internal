@@ -8,7 +8,7 @@ A mod menu for PvZ2 Gardendless. It changes sun, waves, plants and zombies while
 
 | System | Files |
 | --- | --- |
-| Mac | [Universal](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-universal.dmg), [Apple silicon](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-arm64.dmg), [Intel](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-x64.dmg) |
+| Mac | [Universal](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-universal.dmg), [Apple Silicon](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-arm64.dmg), [Intel](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-mac-x64.dmg) |
 | Windows x64 | [just for you](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-user.exe), [all users](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-x64-system.exe) |
 | Windows ARM64 | [just for you](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-user.exe), [all users](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-windows-arm64-system.exe) |
 | Linux x64 | [AppImage](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.AppImage), [deb](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.deb), [rpm](https://github.com/marcusccp/cherry-internal/releases/latest/download/Cherry-linux-x64.rpm) |

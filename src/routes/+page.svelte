@@ -300,10 +300,29 @@
 	}
 
 	onMount(() => {
+		const blockMenu = (event: MouseEvent) => event.preventDefault();
+		const blockKeys = (event: KeyboardEvent) => {
+			const key = event.key.toUpperCase();
+			if (
+				key === 'F12' ||
+				((event.ctrlKey || event.metaKey) && event.shiftKey && (key === 'I' || key === 'J' || key === 'C')) ||
+				((event.ctrlKey || event.metaKey) && key === 'U')
+			) {
+				event.preventDefault();
+			}
+		};
+		if (desktop) {
+			window.addEventListener('contextmenu', blockMenu);
+			window.addEventListener('keydown', blockKeys);
+		}
 		void init();
 		return () => {
 			disposed = true;
 			cancelDelay?.();
+			if (desktop) {
+				window.removeEventListener('contextmenu', blockMenu);
+				window.removeEventListener('keydown', blockKeys);
+			}
 		};
 	});
 

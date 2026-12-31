@@ -72,44 +72,53 @@ pub fn check_reply(method: &str, reply: &Value) -> Result<(), String> {
     }
 }
 
-pub async fn inject(url: &str, js: String) -> Result<(), String> {
+pub async fn inject(url: &str, mut js: String) -> Result<(), String> {
     let (mut ws, _) = connect_async(url)
         .await
         .map_err(|e| format!("Cannot connect to the game debugger: {e}"))?;
+    let script_msg = json!({"id": 2, "method": "Page.addScriptToEvaluateOnNewDocument", "params": {"source": &js}}).to_string();
+    let eval_msg = json!({"id": 3, "method": "Runtime.evaluate", "params": {"expression": &js, "awaitPromise": true}}).to_string();
+    crate::guard::wipe_string(&mut js);
+    let enable_msg = json!({"id": 1, "method": "Page.enable", "params": {}}).to_string();
     let steps = [
-        ("Page.enable", json!({})),
-        (
-            "Page.addScriptToEvaluateOnNewDocument",
-            json!({"source": js}),
-        ),
-        (
-            "Runtime.evaluate",
-            json!({"expression": js, "awaitPromise": true}),
-        ),
+        (1, "Page.enable", enable_msg),
+        (2, "Page.addScriptToEvaluateOnNewDocument", script_msg),
+        (3, "Runtime.evaluate", eval_msg),
     ];
-    for (id, (method, params)) in (1..).zip(steps) {
-        let request = json!({"id": id, "method": method, "params": params});
-        ws.send(Message::text(request.to_string()))
+    let mut outcome = Ok(());
+    for (id, method, mut payload_text) in steps {
+        let send_res = ws
+            .send(Message::text(std::mem::take(&mut payload_text)))
             .await
-            .map_err(|e| format!("Cannot send {method}: {e}"))?;
-        loop {
-            let next = ws
-                .next()
-                .await
-                .ok_or_else(|| format!("Debugger closed during {method}"))?;
-            let Message::Text(text) =
-                next.map_err(|e| format!("Cannot receive {method} response: {e}"))?
-            else {
-                continue;
+            .map_err(|e| format!("Cannot send {method}: {e}"));
+        crate::guard::wipe_string(&mut payload_text);
+        if let Err(e) = send_res {
+            outcome = Err(e);
+            break;
+        }
+        let step_res = loop {
+            let Some(next) = ws.next().await else {
+                break Err(format!("Debugger closed during {method}"));
             };
-            let reply: Value =
-                serde_json::from_str(&text).map_err(|e| format!("Invalid CDP response: {e}"))?;
+            let text = match next {
+                Ok(Message::Text(text)) => text,
+                Ok(_) => continue,
+                Err(e) => break Err(format!("Cannot receive {method} response: {e}")),
+            };
+            let reply: Value = match serde_json::from_str(&text) {
+                Ok(v) => v,
+                Err(e) => break Err(format!("Invalid CDP response: {e}")),
+            };
             if reply["id"] == id {
-                check_reply(method, &reply)?;
-                break;
+                break check_reply(method, &reply);
             }
+        };
+        if let Err(e) = step_res {
+            outcome = Err(e);
+            break;
         }
     }
+    outcome?;
     // Chromium removes scripts registered for future documents when the session detaches.
     tokio::spawn(async move {
         while ws

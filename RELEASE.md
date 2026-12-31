@@ -19,7 +19,7 @@ Cherry Loader updates itself. When you open it, it looks for a newer version, in
 
 ## Which file
 
-- **Mac:** `mac-universal` works on every Mac. `mac-arm64` is for Apple silicon and `mac-x64` is for Intel.
+- **Mac:** `mac-universal` works on every Mac. `mac-arm64` is for Apple Silicon and `mac-x64` is for Intel.
 - **Windows:** `user` installs for you only and needs no admin rights. `system` installs for everyone on the PC. Each comes for x64 and arm64.
 - **Linux:** `.AppImage` for any distribution, `.deb` for Debian and Ubuntu, `.rpm` for Fedora and openSUSE. Each comes for x64 and arm64.
 - **GP-Next:** `Cherry-1.7-gpnext.zip`

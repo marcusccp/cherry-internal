@@ -2223,3 +2223,114 @@ fn empirical_hot_path_benchmarks() {
     );
     println!("──────────────────────────────────────────────────────────────");
 }
+
+// ───────────────────────────── guard & encryption ─────────────────────────────
+
+#[test]
+fn embedded_payload_decrypts_to_exact_resources_script() {
+    let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/cherry.js");
+    let disk = fs::read(&bundled).unwrap();
+    let decrypted = payload::decrypt_embedded_payload().unwrap();
+    assert_eq!(decrypted.bytes, disk);
+    assert_eq!(decrypted.version.as_deref(), Some("1.7.0"));
+    assert!(!decrypted.is_zip);
+    let meta = payload::embedded_meta();
+    assert_eq!(meta.sha256, payload::sha256(&disk));
+    assert_eq!(meta.version.as_deref(), Some("1.7.0"));
+}
+
+#[test]
+fn ctr_xor_and_mac_round_trip_and_reject_single_bit_flips() {
+    use cherry_loader_lib::guard;
+    let key = [0x42u8; 32];
+    let nonce = [0x13u8; 16];
+    let aad = b"cherry-aad";
+    let plain = b"console.log('cherry payload');".to_vec();
+    let mut ct = plain.clone();
+    guard::ctr_xor(&key, &nonce, &mut ct);
+    assert_ne!(ct, plain);
+    let mac = guard::compute_mac(&key, b"dom", &nonce, &ct, aad);
+
+    let mut back = ct.clone();
+    guard::ctr_xor(&key, &nonce, &mut back);
+    assert_eq!(back, plain);
+    assert!(guard::ct_eq(&mac, &guard::compute_mac(&key, b"dom", &nonce, &ct, aad)));
+
+    let mut bad_ct = ct.clone();
+    bad_ct[0] ^= 1;
+    assert!(!guard::ct_eq(&mac, &guard::compute_mac(&key, b"dom", &nonce, &bad_ct, aad)));
+
+    let mut bad_nonce = nonce;
+    bad_nonce[0] ^= 1;
+    assert!(!guard::ct_eq(&mac, &guard::compute_mac(&key, b"dom", &bad_nonce, &ct, aad)));
+
+    let mut bad_mac = mac;
+    bad_mac[31] ^= 1;
+    assert!(!guard::ct_eq(&mac, &bad_mac));
+
+    let mut bad_aad = aad.to_vec();
+    bad_aad[0] ^= 1;
+    assert!(!guard::ct_eq(&mac, &guard::compute_mac(&key, b"dom", &nonce, &ct, &bad_aad)));
+}
+
+#[tokio::test]
+async fn remote_cache_is_encrypted_and_rejects_tampering() {
+    let temp = tempdir().unwrap();
+    let (dir, mut cfg) = (temp.path(), AppConfig::default());
+    let marker = "UNIQUE_PLAINTEXT_MARKER_987654";
+    let script = format!("// Cherry 9.9.9\nconsole.log('{marker}');");
+    let url = serve("200 OK", &script, None).await;
+    let info = payload::fetch_remote_payload(dir, &mut cfg, Some(&url))
+        .await
+        .unwrap();
+    assert!(info.ready);
+
+    let cache_path = dir.join("cached-cherry.payload");
+    let mut disk = fs::read(&cache_path).unwrap();
+    assert!(disk.starts_with(b"CHRY\x01"));
+    assert!(!String::from_utf8_lossy(&disk).contains(marker));
+
+    let (read_back, _) = payload::read_cached_payload(dir).unwrap();
+    assert_eq!(read_back.text.as_deref(), Some(script.as_str()));
+
+    let last = disk.len() - 1;
+    disk[last] ^= 0x01;
+    fs::write(&cache_path, &disk).unwrap();
+    assert!(payload::read_cached_payload(dir).is_err());
+}
+
+#[test]
+fn guard_wipe_and_detection_helpers_work() {
+    use cherry_loader_lib::guard;
+    let mut secret = vec![0xAAu8; 64];
+    guard::wipe_bytes(&mut secret);
+    assert!(secret.iter().all(|&b| b == 0));
+
+    assert_eq!(guard::parse_tracer_pid("Name:\tcherry\nTracerPid:\t0\n"), 0);
+    assert_eq!(guard::parse_tracer_pid("Name:\tcherry\nTracerPid:\t1234\n"), 1234);
+    assert_eq!(guard::parse_tracer_pid("Name:\tcherry\n"), 0);
+
+    assert!(guard::has_suspicious_image_name("/usr/lib/libfrida-agent.dylib"));
+    assert!(guard::has_suspicious_image_name("C:\\tmp\\gum-js-loop.dll"));
+    assert!(!guard::has_suspicious_image_name("/usr/lib/libSystem.B.dylib"));
+
+    assert!(guard::has_suspicious_process_name("x64dbg.exe"));
+    assert!(guard::has_suspicious_process_name("CheatEngine-x86_64.exe"));
+    assert!(guard::has_suspicious_process_name("ida64.exe"));
+    assert!(!guard::has_suspicious_process_name("explorer.exe"));
+    assert!(!guard::has_suspicious_process_name("idea64.exe"));
+
+    #[cfg(target_arch = "aarch64")]
+    {
+        assert!(guard::prologue_has_breakpoint(&0xD420_0000u32.to_le_bytes()));
+        assert!(guard::prologue_has_breakpoint(&0xD420_0020u32.to_le_bytes()));
+        assert!(!guard::prologue_has_breakpoint(&0xD503_201Fu32.to_le_bytes()));
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        assert!(guard::prologue_has_breakpoint(&[0xCC, 0x90, 0x90, 0x90]));
+        assert!(guard::prologue_has_breakpoint(&[0xE9, 0x00, 0x00, 0x00]));
+        assert!(guard::prologue_has_breakpoint(&[0xFF, 0x25, 0x00, 0x00]));
+        assert!(!guard::prologue_has_breakpoint(&[0x55, 0x48, 0x89, 0xE5]));
+    }
+}

@@ -9,21 +9,22 @@
 	import { onMount } from 'svelte';
 
 	const SITE = 'https://cherry-gardendless.netlify.app';
-	const TITLE = 'Cherry: PvZ2 Gardendless mod menu for Mac, Windows, Linux';
-	const ABOUT =
-		'Free mod menu for PvZ2 Gardendless on Mac, Windows and Linux. Unlimited sun, zombie ESP, custom spawns, game speed and Lua scripts. Offline, single player.';
+	const TITLE = 'Cherry — PvZ2 Gardendless';
+	const ABOUT = 'Cherry is a free mod menu, cross-platform loader, and Lua scripting engine for PvZ2 Gardendless.';
+	const OG_TITLE = 'PvZ2 Gardendless Mod Menu';
+	const OG_ABOUT = 'Free mod menu, cross-platform loader, and Lua 5.3 scripting engine for PvZ2 Gardendless.';
 
-	/** What Google may show next to the result. Only things this page says too. */
 	const FACTS = {
 		'@context': 'https://schema.org',
 		'@graph': [
-			{ '@type': 'WebSite', name: 'Cherry', alternateName: 'Cherry for PvZ2 Gardendless', url: `${SITE}/` },
+			{ '@type': 'WebSite', name: 'Cherry', url: `${SITE}/` },
 			{
 				'@type': 'SoftwareApplication',
 				name: 'Cherry',
 				description: ABOUT,
 				url: `${SITE}/`,
 				image: `${SITE}/img/share.jpg`,
+				softwareVersion: '1.7.2',
 				applicationCategory: 'GameApplication',
 				operatingSystem: 'macOS, Windows, Linux',
 				downloadUrl: `${SITE}/#download`,
@@ -45,18 +46,23 @@
 <svelte:head>
 	<title>{TITLE}</title>
 	<meta name="description" content={ABOUT} />
+	<meta name="robots" content="index, follow, max-image-preview:large" />
 	<link rel="canonical" href="{SITE}/" />
-	<meta name="theme-color" content="#4d7a27" />
+	<meta name="theme-color" content="#e45859" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Cherry" />
+	<meta property="og:locale" content="en_US" />
 	<meta property="og:url" content="{SITE}/" />
-	<meta property="og:title" content={TITLE} />
-	<meta property="og:description" content={ABOUT} />
+	<meta property="og:title" content={OG_TITLE} />
+	<meta property="og:description" content={OG_ABOUT} />
 	<meta property="og:image" content="{SITE}/img/share.jpg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Crazy Dave and Penny next to the words Cherry, the mod menu for PvZ2 Gardendless" />
+	<meta property="og:image:alt" content="Cherry mod menu for PvZ2 Gardendless" />
 	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={OG_TITLE} />
+	<meta name="twitter:description" content={OG_ABOUT} />
+	<meta name="twitter:image" content="{SITE}/img/share.jpg" />
 	{@html `<script type="application/ld+json">${JSON.stringify(FACTS)}</script>`}
 </svelte:head>
 

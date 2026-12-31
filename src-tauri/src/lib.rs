@@ -2,6 +2,7 @@ pub mod asar;
 pub mod cdp;
 pub mod detect;
 pub mod gpnext;
+pub mod guard;
 pub mod models;
 pub mod payload;
 pub mod updater;
@@ -206,8 +207,17 @@ pub fn validate_https_url(url: &str) -> R<reqwest::Url> {
 }
 
 fn active_payload(app: &AppHandle) -> R<ResolvedPayload> {
+    guard::verify_runtime_or_abort();
     let (dir, res) = dirs(app)?;
     payload::read_active_payload(&dir, &payload::load_config(&dir), res.as_deref())
+}
+
+fn wipe_payload(payload: &mut ResolvedPayload) {
+    guard::wipe_bytes(&mut payload.bytes);
+    if let Some(text) = payload.text.as_mut() {
+        guard::wipe_string(text);
+    }
+    payload.text = None;
 }
 
 /// Rejects methods the build cannot use and apps that merely resemble a game build.
@@ -267,8 +277,8 @@ fn javascript(payload: &ResolvedPayload) -> R<&str> {
 }
 
 fn install(app: &AppHandle, target: &GameTarget, method: InjectMethod) -> R<String> {
-    let (payload, log, dir) = (active_payload(app)?, log(app), target_dir(target, method)?);
-    match method {
+    let (mut payload, log, dir) = (active_payload(app)?, log(app), target_dir(target, method)?);
+    let result = match method {
         GpNextPack => gpnext::install_pack(
             dir,
             &payload.bytes,
@@ -281,7 +291,9 @@ fn install(app: &AppHandle, target: &GameTarget, method: InjectMethod) -> R<Stri
             asar::patch_unpacked(dir, javascript(&payload)?, bundle(target), &log)
         }
         _ => Err("This method runs only during launch. Use Launch and Inject.".into()),
-    }
+    };
+    wipe_payload(&mut payload);
+    result
 }
 
 fn refreshed(target: GameTarget, message: String) -> ActionResult {
@@ -376,36 +388,55 @@ async fn launch_and_inject(
         });
     }
     // Validate the payload before closing the game so a bad payload never costs the player their session.
-    let payload = active_payload(&app)?;
+    let mut payload = active_payload(&app)?;
     let persistent = matches!(
         method,
         GpNextPack | ElectronAsarPatch | ElectronUnpackedPatch
     );
     if !persistent {
-        javascript(&payload)?;
+        if let Err(e) = javascript(&payload) {
+            wipe_payload(&mut payload);
+            return Err(e);
+        }
     }
     let (t, e) = (target.clone(), exe.clone());
-    let pids = tauri::async_runtime::spawn_blocking(move || ensure_target_running(&t, &e))
-        .await
-        .map_err(|e| e.to_string())??;
+    let pids = match tauri::async_runtime::spawn_blocking(move || ensure_target_running(&t, &e)).await {
+        Ok(Ok(pids)) => pids,
+        Ok(Err(err)) => {
+            wipe_payload(&mut payload);
+            return Err(err);
+        }
+        Err(err) => {
+            wipe_payload(&mut payload);
+            return Err(err.to_string());
+        }
+    };
     log(&app)(
         "info",
         &format!("Closed {} running process(es): {pids:?}.", pids.len()),
     );
     if persistent {
+        wipe_payload(&mut payload);
         let installed = install(&app, &target, method)?;
         let (launched, pid) = launch(&app, &target).map_err(|e| format!("{installed} {e}"))?;
         pid.into_iter()
             .for_each(|pid| detect::record_injected_pid(&exe, pid));
         return Ok(refreshed(target, format!("{installed} {launched}")));
     }
-    let js = javascript(&payload)?;
-    let cdp = |mode| cdp::launch_and_inject_cdp(&exe, mode, js.to_owned(), log(&app));
-    let (message, pid) = match method {
-        ElectronCdp => cdp(cdp::CdpLaunchMode::Electron).await?,
-        TauriWebview2Cdp => cdp(cdp::CdpLaunchMode::WindowsWebView2).await?,
-        _ => webview_hook::launch_with_native_hook(&app, &target, js, &log(&app))?,
+    let js = match javascript(&payload) {
+        Ok(js) => js,
+        Err(err) => {
+            wipe_payload(&mut payload);
+            return Err(err);
+        }
     };
+    let inject_res = match method {
+        ElectronCdp => cdp::launch_and_inject_cdp(&exe, cdp::CdpLaunchMode::Electron, js.to_owned(), log(&app)).await,
+        TauriWebview2Cdp => cdp::launch_and_inject_cdp(&exe, cdp::CdpLaunchMode::WindowsWebView2, js.to_owned(), log(&app)).await,
+        _ => webview_hook::launch_with_native_hook(&app, &target, js, &log(&app)),
+    };
+    wipe_payload(&mut payload);
+    let (message, pid) = inject_res?;
     pid.into_iter()
         .for_each(|pid| detect::record_injected_pid(&exe, pid));
     Ok(refreshed(target, message))
