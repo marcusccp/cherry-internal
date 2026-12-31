@@ -52,7 +52,7 @@ html {
 	-webkit-text-size-adjust: 100%;
 }
 
-/* Scrollbar in the colors of the game's own, with the wave meter's zombie head riding on it. */
+/* Scrollbar in the colors of the game's own. */
 @supports selector(::-webkit-scrollbar) {
 	html::-webkit-scrollbar {
 		width: 22px;
@@ -67,7 +67,7 @@ html {
 		min-height: 90px;
 		border: 3px solid #17210a;
 		border-radius: 11px;
-		background: url(/img/game/ui/head.webp) 50% / 22px auto no-repeat #ebe3bf;
+		background: #ebe3bf;
 	}
 
 	html::-webkit-scrollbar-thumb:hover {
