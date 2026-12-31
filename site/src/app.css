@@ -212,6 +212,15 @@ img {
 	border-image-source: url(/img/game/ui/purple-down.webp);
 }
 
+.press.green {
+	border-image-source: url(/img/game/ui/green.webp);
+	--under: #0a9c0a, #046304;
+}
+
+.press.green:active {
+	border-image-source: url(/img/game/ui/green-down.webp);
+}
+
 .press:disabled {
 	border-image-source: url(/img/game/ui/grey.webp);
 	--under: #6e7473, #3b403f;
@@ -233,6 +242,28 @@ img {
 	.board {
 		border-image-width: 40px;
 	}
+}
+
+/* What a window shows: a title on orange, the rest on cream. */
+.card {
+	border: 2px solid #4b2606;
+	border-radius: 13px;
+	background: #ede5c4;
+	box-shadow: 6px 7px 0 rgb(47 26 11 / 0.75);
+	color: var(--ink);
+	overflow: hidden;
+}
+
+.card h3 {
+	margin: 0;
+	padding: 18px 20px 20px;
+	background: linear-gradient(var(--from, #f68c10), var(--to, #944c02));
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.36);
+	color: #fff;
+	font: 700 clamp(26px, 4vw, 38px)/1.1 var(--display);
+	text-align: center;
+	paint-order: stroke fill;
+	-webkit-text-stroke: 6px var(--ink);
 }
 
 /* Grass and bolts on the window's top edge. */
@@ -264,8 +295,7 @@ img {
 	list-style: none;
 }
 
-.rows a,
-.paper {
+.rows a {
 	border: 0 solid;
 	border-image: url(/img/game/ui/row.webp) 14 20 17 15 fill / 14px 20px 17px 15px;
 }
@@ -287,10 +317,4 @@ img {
 .rows a:is(:hover, :focus-visible) {
 	border-image-source: url(/img/game/ui/row-on.webp);
 	color: #fff;
-}
-
-/* Reading text on a window sits on the same cream. */
-.paper {
-	padding: 14px 20px 18px;
-	color: var(--ink);
 }

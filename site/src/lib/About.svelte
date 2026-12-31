@@ -7,7 +7,7 @@
 
 	<!-- The window the game shows for a prize: a name on orange, the thing itself behind glass, a few words. -->
 	<div class="board">
-		<div class="prize">
+		<div class="card">
 			<h3>Marcus Nguyen</h3>
 			<div class="body">
 				<div class="glass" aria-hidden="true"><div><PlantSprite seed="cherry" /></div></div>
@@ -34,26 +34,6 @@
 
 	.board {
 		padding: 34px 36px 62px;
-	}
-
-	.prize {
-		border: 2px solid #4b2606;
-		border-radius: 13px;
-		background: #ede5c4;
-		box-shadow: 6px 7px 0 rgb(47 26 11 / 0.75);
-		overflow: hidden;
-	}
-
-	h3 {
-		margin: 0;
-		padding: 18px 20px 20px;
-		background: linear-gradient(#f68c10, #944c02);
-		box-shadow: inset 0 2px 0 #ffb54a;
-		color: #fff;
-		font: 700 38px/1.1 var(--display);
-		text-align: center;
-		paint-order: stroke fill;
-		-webkit-text-stroke: 6px var(--ink);
 	}
 
 	.body {
@@ -104,10 +84,6 @@
 		.board {
 			margin-inline: -10px;
 			padding: 26px 24px 58px;
-		}
-
-		h3 {
-			font-size: 29px;
 		}
 
 		.body {

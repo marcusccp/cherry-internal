@@ -1,62 +1,103 @@
 <script lang="ts">
-	/** The button takes the file most people need. Every /get address is in static/_redirects. */
-	const SYSTEMS = [
-		{ id: 'mac', name: 'Mac', files: [['universal', 'Universal'], ['arm64', 'Apple silicon'], ['x64', 'Intel']] },
+	import { onMount } from 'svelte';
+
+	/** The red button takes the file most people need. Every /get address is in static/_redirects. */
+	const WAYS = [
+		{
+			id: 'mac',
+			name: 'Mac',
+			title: 'Cherry Loader for Mac',
+			first: 'Apple has not certified the app, so the first launch is blocked. Open System Settings, Privacy & Security, then click Open Anyway.',
+			files: [['universal', 'Universal'], ['arm64', 'Apple silicon'], ['x64', 'Intel']]
+		},
 		{
 			id: 'windows',
 			name: 'Windows',
+			title: 'Cherry Loader for Windows',
+			first: 'Microsoft has not certified the app, so the first launch is blocked. Click More info, then Run anyway.',
 			files: [['x64-user', 'x64, just for you'], ['arm64-user', 'ARM64, just for you'], ['x64-system', 'x64, all users'], ['arm64-system', 'ARM64, all users']]
 		},
 		{
 			id: 'linux',
 			name: 'Linux',
+			title: 'Cherry Loader for Linux',
+			first: 'The AppImage runs on most distributions. Make it executable first. On Debian and Ubuntu take the .deb, on Fedora and openSUSE the .rpm.',
 			files: [['x64-appimage', 'AppImage x64'], ['arm64-appimage', 'AppImage ARM64'], ['x64-deb', '.deb x64'], ['arm64-deb', '.deb ARM64'], ['x64-rpm', '.rpm x64'], ['arm64-rpm', '.rpm ARM64']]
 		}
 	];
+
+	let way = $state('mac');
+	let tabs = $state<HTMLDivElement>();
+
+	onMount(() => {
+		const agent = navigator.userAgent;
+		if (/Windows/.test(agent)) way = 'windows';
+		else if (/Linux|X11/.test(agent) && !/Android/.test(agent)) way = 'linux';
+	});
+
+	/** Arrow keys walk along the tabs. */
+	function onkeydown(event: KeyboardEvent) {
+		const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+		if (!step) return;
+		event.preventDefault();
+		const at = WAYS.findIndex(({ id }) => id === way);
+		const next = (at + step + WAYS.length) % WAYS.length;
+		way = WAYS[next].id;
+		(tabs?.children[next] as HTMLElement).focus();
+	}
 </script>
 
 <section id="download" aria-labelledby="download-heading">
 	<h2 id="download-heading">Download Cherry</h2>
-	<img class="topper" src="/img/game/ui/topper.webp" width="670" height="193" alt="" loading="lazy" />
 
-	<div class="board loader">
-		<img src="/img/guide-loader.webp" alt="Cherry Loader with the game tile selected and the Inject button ready" width="948" height="684" loading="lazy" />
-		<div class="about">
-			<h3>Cherry Loader</h3>
-			<p class="paper">Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded. New versions install themselves.</p>
-			<p class="paper">
-				Apple and Microsoft have not certified the app, so the first launch is blocked. On a Mac, open System Settings, Privacy &amp; Security, then click
-				Open Anyway. On Windows, click More info, then Run anyway.
-			</p>
-		</div>
-		<div class="files">
-			{#each SYSTEMS as system (system.id)}
-				<div>
-					<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.{system.id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />{system.name}</a>
-					<ul class={['rows', system.id]}>
-						{#each system.files as [file, label] (file)}<li><a href="/get/{system.id}-{file}" rel="external">{label}</a></li>{/each}
+	<!-- svelte-ignore a11y_interactive_supports_focus (the tabs inside take the focus) -->
+	<div class="tabs" role="tablist" aria-label="Your system" bind:this={tabs} {onkeydown}>
+		{#each WAYS as { id, name } (id)}
+			<button type="button" role="tab" id="tab-{id}" data-sound="page" class={['tab', id]} aria-selected={way === id} aria-controls="way-{id}" tabindex={way === id ? 0 : -1} onclick={() => (way = id)}>{name}</button>
+		{/each}
+	</div>
+
+	<div class="board">
+		{#each WAYS as { id, name, title, first, files } (id)}
+			<div class="card" role="tabpanel" id="way-{id}" aria-labelledby="tab-{id}" hidden={way !== id}>
+				<h3>{title}</h3>
+				<div class="body">
+					<img src="/img/guide-loader.webp" alt="Cherry Loader with the game tile selected and the Inject button ready" width="948" height="684" loading="lazy" />
+					<div>
+						<p>Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded. New versions install themselves.</p>
+						<p class="first">{first}</p>
+					</div>
+					<a class="press" href="/get/{id}" rel="external"><img src="/img/art/os-{id}.{id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />Download for {name}</a>
+					<ul class="rows">
+						{#each files as [file, label] (file)}<li><a href="/get/{id}-{file}" rel="external">{label}</a></li>{/each}
 					</ul>
 				</div>
-			{/each}
-		</div>
+			</div>
+		{/each}
 	</div>
 
 	<div class="other">
 		<div>
 			<div class="board">
-				<h3>In a browser</h3>
-				<p class="paper">Install the userscript in Tampermonkey or Violentmonkey, then play at play.pvzge.com.</p>
+				<div class="card green">
+					<h3>In your browser</h3>
+					<p>Install the userscript in Tampermonkey or Violentmonkey, then play at <a href="https://play.pvzge.com">play.pvzge.com</a>.</p>
+				</div>
 			</div>
 			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7.user.js">Install the userscript</a></div>
 		</div>
 		<div>
 			<div class="board">
-				<h3>With GP-Next</h3>
-				<p class="paper">Add the ZIP file as a mod.</p>
+				<div class="card purple">
+					<h3>With GP-Next</h3>
+					<p>Add the ZIP file as a mod.</p>
+				</div>
 			</div>
 			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7-gpnext.zip" download>Download the mod</a></div>
 		</div>
 	</div>
+
+	<noscript><style>#download [hidden] { display: block !important; } #download .tabs { display: none; }</style></noscript>
 
 	<p class="after">
 		Then press <kbd>P</kbd> in the game to open the menu.
@@ -67,7 +108,7 @@
 
 <style>
 	section {
-		width: var(--page);
+		width: min(1040px, var(--page));
 		margin: var(--gap) auto 0;
 	}
 
@@ -75,67 +116,118 @@
 		text-align: center;
 	}
 
-	.topper {
-		margin-top: 14px;
+	/* Folder tabs behind the window. The open one points down into it. */
+	.tabs {
+		display: flex;
+		justify-content: center;
+		gap: clamp(4px, 1.4vw, 16px);
+		margin-top: 30px;
+		padding: 0 22px;
 	}
 
-	.loader {
+	.tab {
+		position: relative;
+		flex: 0 1 190px;
+		min-width: 0;
+		min-height: 62px;
+		margin-bottom: -6px;
+		padding: 0 6px 6px;
+		border: 5px solid #f4eed6;
+		border-bottom: 0;
+		border-radius: 17px 17px 0 0;
+		background: linear-gradient(var(--from), var(--to));
+		box-shadow: 0 0 0 2px #14100f;
+		color: #fff;
+		font: 700 clamp(19px, 2vw, 22px)/1 var(--display);
+		white-space: nowrap;
+		paint-order: stroke fill;
+		-webkit-text-stroke: 4px var(--ink);
+		cursor: pointer;
+	}
+
+	.mac {
+		--from: #e2292b;
+		--to: #8f1214;
+	}
+
+	.windows {
+		--from: #1a5fd0;
+		--to: #0a3488;
+	}
+
+	.linux {
+		--from: #f2cf2a;
+		--to: #c78d0e;
+	}
+
+	.green {
+		--from: #74b40c;
+		--to: #477a00;
+	}
+
+	.purple {
+		--from: #b82bbb;
+		--to: #651071;
+	}
+
+	.tab:hover {
+		filter: brightness(1.14);
+	}
+
+	.tab:active {
+		translate: none;
+	}
+
+	.tab[aria-selected='true'] {
+		z-index: 2;
+	}
+
+	.tab[aria-selected='true']::after {
+		position: absolute;
+		top: calc(100% - 1px);
+		right: 12%;
+		left: 12%;
+		height: 19px;
+		background: var(--to);
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+		content: '';
+	}
+
+	.board {
+		position: relative;
+		z-index: 1;
+		padding: 36px;
+	}
+
+	.card[hidden] {
+		display: none;
+	}
+
+	.body {
 		display: grid;
 		grid-template-columns: 300px minmax(0, 1fr);
-		gap: 26px 32px;
+		gap: 22px 30px;
 		align-items: center;
-		padding: 74px 48px 50px;
+		padding: 26px 28px 30px;
 	}
 
-	.loader > img {
+	.body > img {
 		border-radius: 8px;
 		box-shadow:
 			0 7px 0 #0b0b0c,
-			0 18px 22px rgb(47 26 11 / 0.6);
+			0 16px 20px rgb(47 26 11 / 0.5);
 	}
 
-	h3 {
-		margin: 0;
-		color: #fff;
-		font: 700 28px/1.1 var(--display);
-		paint-order: stroke fill;
-		-webkit-text-stroke: 5px var(--ink);
-	}
-
-	.about .paper {
+	.first {
 		margin-top: 12px;
-	}
-
-	.about .paper + .paper {
-		font-size: 15px;
-	}
-
-	.files {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-template-columns: 0.62fr 1fr 1fr;
-		gap: 18px;
-		align-items: start;
-	}
-
-	.files .press {
-		width: 100%;
-	}
-
-	.files .rows {
-		margin-top: 6px;
-	}
-
-	.rows:is(.windows, .linux) {
-		grid-template-columns: 1fr 1fr;
+		font-size: 16px;
 	}
 
 	.other {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 24px;
-		margin-top: 28px;
-		text-align: center;
+		gap: 22px;
+		margin-top: 20px;
 	}
 
 	.other > div {
@@ -144,12 +236,31 @@
 	}
 
 	.other .board {
+		display: grid;
 		flex: 1;
-		padding: 42px 46px 58px;
+		padding: 28px 30px 58px;
 	}
 
-	.other .paper {
-		margin-top: 14px;
+	.other h3 {
+		padding: 12px 14px 14px;
+		font-size: 27px;
+	}
+
+	.other p {
+		padding: 16px 20px 20px;
+		text-align: center;
+	}
+
+	.other a:not(.press) {
+		color: #a3360c;
+	}
+
+	.rows {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	#way-mac .rows {
+		grid-template-columns: repeat(3, 1fr);
 	}
 
 	.after {
@@ -157,13 +268,22 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 4px 8px;
-		margin-top: 32px;
-		color: var(--soft);
+		gap: 0 8px;
+		width: fit-content;
+		margin: 26px auto 0;
+		padding: 5px 24px 9px;
+		border: 0 solid;
+		border-image: url(/img/game/ui/row.webp) 14 20 17 15 fill / 14px 20px 17px 15px;
+		color: var(--ink);
 	}
 
 	.after a {
-		margin-left: 16px;
+		margin-left: 14px;
+		color: #a3360c;
+	}
+
+	.after a:hover {
+		color: #d6480f;
 	}
 
 	kbd {
@@ -174,50 +294,43 @@
 		font: inherit;
 	}
 
-	@media (max-width: 900px) {
-		.loader {
-			padding: 62px 32px 40px;
-		}
-
-		.files {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.rows.mac {
-			grid-template-columns: repeat(3, 1fr);
-		}
-	}
-
-	@media (max-width: 700px) {
-		.loader,
-		.other .board {
+	@media (max-width: 820px) {
+		.board {
 			margin-inline: -10px;
+			padding: 24px 22px 26px;
 		}
 
-		.loader,
+		.other .board {
+			padding: 22px 22px 54px;
+		}
+
+		.tabs {
+			gap: 3px;
+			padding: 0 8px;
+		}
+
+		.tab {
+			flex: 1 1 auto;
+			min-height: 54px;
+			padding-inline: 2px;
+			border-width: 3px;
+			border-bottom: 0;
+			border-radius: 12px 12px 0 0;
+		}
+
+		.body,
 		.other {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.loader {
-			padding: 50px 26px 34px;
-		}
-
-		.other .board {
-			padding: 36px 30px 56px;
+		.body {
+			gap: 18px;
+			padding: 18px 14px 20px;
 		}
 
 		.rows a {
-			padding-inline: 10px;
-			font-size: 17px;
-		}
-
-		.after {
-			justify-content: flex-start;
-		}
-
-		.after a {
-			margin: 0 16px 0 0;
+			padding-inline: 8px;
+			font-size: 16px;
 		}
 	}
 </style>

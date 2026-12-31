@@ -17,6 +17,13 @@ end)`;
 
 	type Walker = { id: number; kind: Kind; x: number; row: number; frame: number };
 
+	const LEVELS = [
+		{ name: 'Wave Tracker', about: 'Tells you when a new wave starts. You can switch it off in Cherry.', world: 'egypt', who: 'explorer', link: 'extensions.html#:~:text=Create%20a%20module' },
+		{ name: 'Wave Journal', about: 'Adds a panel to Cherry with a switch and a line that follows the wave.', world: 'cowboy', who: 'prospector', link: 'extensions.html#:~:text=Add%20a%20switch' },
+		{ name: 'Session watcher', about: 'Prints each new wave and each change in the match.', world: 'pirate', who: 'captain', link: 'extensions.html#:~:text=Follow%20a%20session' },
+		{ name: 'Greet command', about: 'Shows how to add a command of your own, with a name to pass in.', world: 'dark', who: 'wizard', link: 'extensions.html#:~:text=Add%20a%20command' }
+	];
+
 	const WAVES = 5;
 	const HATS: Kind[] = ['basic', 'cone', 'basic', 'bucket', 'basic', 'cone', 'bucket'];
 
@@ -115,9 +122,23 @@ end)`;
 		</div>
 	</div>
 
+	<!-- Laid out like a list of levels. Every script is from the docs. -->
+	<ul class="levels">
+		{#each LEVELS as { name, about, world, who, link } (name)}
+			<li style:background-image="linear-gradient(90deg, rgb(10 8 6 / 0.72), rgb(10 8 6 / 0.5)), url(/img/game/ui/world-{world}.webp)">
+				<div class="who"><img src="/img/game/zoo-{who}.avif" width="480" height="440" alt="" loading="lazy" /></div>
+				<div class="about">
+					<h3>{name}</h3>
+					<p>{about}</p>
+				</div>
+				<a class="press green" href="/docs/{link}" aria-label="See the code for {name}">See the code</a>
+			</li>
+		{/each}
+	</ul>
+
 	<p class="links">
 		<a href="/docs/quickstart.html">Learn the basics</a>
-		<a href="/docs/playground.html">Edit it in the playground</a>
+		<a href="/docs/playground.html">Edit the counter in the playground</a>
 	</p>
 </section>
 
@@ -364,7 +385,7 @@ end)`;
 		overflow: hidden;
 	}
 
-	h3 {
+	.hud h3 {
 		margin: 0;
 		padding: 6px 12px;
 		border-bottom: 1px solid var(--cherry);
@@ -379,6 +400,79 @@ end)`;
 		line-height: 1.3;
 	}
 
+	/* A dark tray with one card per script. */
+	.levels {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+		margin: 30px 0 0;
+		padding: 26px;
+		border: 0 solid;
+		border-image: url(/img/game/ui/deep.webp) 80 fill / 40px;
+		list-style: none;
+	}
+
+	.levels li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 136px minmax(0, 1fr);
+		gap: 0 14px;
+		align-items: center;
+		min-height: 164px;
+		padding: 14px 16px 14px 0;
+		border: 4px solid #f4eed6;
+		border-radius: 12px;
+		background-position: 50%;
+		background-size: cover;
+		box-shadow: 0 0 0 2px #14100f;
+		overflow: hidden;
+	}
+
+	/* The art is wide, so only the zombie in the middle of it shows. */
+	.who {
+		grid-row: 1 / 3;
+		align-self: end;
+		height: 142px;
+		margin-bottom: -14px;
+	}
+
+	.who img {
+		max-width: none;
+		width: auto;
+		height: 100%;
+		translate: calc(76px - 50%);
+	}
+
+	.about {
+		align-self: end;
+	}
+
+	.levels h3 {
+		margin: 0;
+		color: #ffe14d;
+		font: 700 27px/1.05 var(--display);
+		paint-order: stroke fill;
+		-webkit-text-stroke: 5px var(--ink);
+	}
+
+	.levels p {
+		margin-top: 4px;
+		color: #fff;
+		font-size: 16px;
+		line-height: 1.4;
+		text-shadow: 0 1px 2px #000;
+	}
+
+	.levels .press {
+		grid-column: 2;
+		justify-self: end;
+		align-self: end;
+		min-height: 48px;
+		margin-top: 8px;
+		padding-inline: 18px;
+		font-size: 17px;
+	}
+
 	.links {
 		display: flex;
 		flex-wrap: wrap;
@@ -387,6 +481,12 @@ end)`;
 	}
 
 	@media (max-width: 1000px) {
+		.levels {
+			grid-template-columns: minmax(0, 1fr);
+			margin-inline: -10px;
+			padding: 18px;
+		}
+
 		.stage {
 			padding-bottom: 0;
 		}

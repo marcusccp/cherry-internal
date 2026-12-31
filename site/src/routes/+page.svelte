@@ -46,7 +46,7 @@
 					]}
 				/>
 			</div>
-			<div class="rail right walk"><Stroller cast={['octo', 'news']} side="right" /></div>
+			<div class="rail right walk"><Stroller cast={['octo', 'news', 'pharaoh']} side="right" /></div>
 			<MenuTour />
 		</div>
 		<div class="scene">
@@ -67,7 +67,7 @@
 					]}
 				/>
 			</div>
-			<div class="rail walk"><Stroller cast={['jester', 'snorkel']} side="left" /></div>
+			<div class="rail walk"><Stroller cast={['jester', 'snorkel', 'bully']} side="left" /></div>
 			<Scripting />
 		</div>
 		<div class="road">
@@ -85,11 +85,11 @@
 			</div>
 		</div>
 		<div class="scene">
-			<div class="rail walk"><Stroller cast={['pharaoh']} side="left" /></div>
-			<div class="rail right walk"><Stroller cast={['bully']} side="right" /></div>
+			<div class="army plants"></div>
+			<div class="army zombies"></div>
 			<Download />
+			<About />
 		</div>
-		<About />
 	</div>
 </main>
 <Footer />
@@ -177,6 +177,25 @@
 		top: calc(50vh - 20px);
 	}
 
+	/* Both sides of the game's title picture. They close in on the download window as it scrolls into view. */
+	.army {
+		position: absolute;
+		top: 20px;
+		left: 0;
+		z-index: -1;
+		width: min(50vw, 820px);
+		aspect-ratio: 720 / 1229;
+		background: url(/img/art/plants.avif) 0 0 / 100% auto no-repeat;
+		pointer-events: none;
+	}
+
+	.army.zombies {
+		right: 0;
+		left: auto;
+		aspect-ratio: 734 / 1229;
+		background-image: url(/img/art/zombies.avif);
+	}
+
 	.road {
 		position: relative;
 		z-index: 3;
@@ -197,6 +216,17 @@
 		.rail:not(.walk) > :global(*) {
 			animation: peek linear both;
 			animation-timeline: --scene;
+		}
+
+		.army {
+			--away: -70%;
+			animation: march linear both;
+			animation-timeline: --scene;
+			animation-range: entry 10% cover 34%;
+		}
+
+		.army.zombies {
+			--away: 70%;
 		}
 
 		.chase {
@@ -222,6 +252,12 @@
 		100% {
 			translate: var(--from);
 			rotate: -8deg;
+		}
+	}
+
+	@keyframes march {
+		from {
+			translate: var(--away);
 		}
 	}
 
@@ -254,6 +290,12 @@
 	/* No room beside the page. Penny still drives through. */
 	@media (max-width: 1379px) {
 		.rail {
+			display: none;
+		}
+	}
+
+	@media (max-width: 1100px) {
+		.army {
 			display: none;
 		}
 	}
