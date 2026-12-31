@@ -79,8 +79,10 @@
 <style>
 	.hero {
 		position: relative;
+		display: flex;
+		flex-direction: column;
 		min-height: clamp(560px, 80svh, 760px);
-		padding-bottom: clamp(80px, 7vw, 110px);
+		padding-bottom: clamp(104px, 8.5vw, 132px);
 		background:
 			linear-gradient(100deg, rgb(14 22 7 / 0.78) 0%, rgb(14 22 7 / 0.45) 48%, rgb(14 22 7 / 0.18) 100%),
 			url(/img/game/yard-day.avif) 50% 62% / cover no-repeat #4d7a27;
@@ -112,11 +114,11 @@
 		gap: clamp(24px, 4vw, 52px);
 		align-items: center;
 		width: var(--page);
-		margin: clamp(12px, 3vw, 40px) auto 0;
+		margin: auto;
 	}
 
 	h1 {
-		font-size: clamp(40px, 5vw, 72px);
+		font-size: clamp(32px, 5.4vw, 72px);
 		line-height: 1;
 	}
 
@@ -158,12 +160,15 @@
 	.viewport {
 		position: relative;
 		aspect-ratio: 16 / 9;
-		border: 2px solid #2b2323;
+		border: 1px solid rgb(255 255 255 / 0.1);
 		border-radius: 12px;
 		background: #1c1c1c;
 		overflow: hidden;
 		transform: translateZ(8px);
-		box-shadow: 0 28px 48px rgb(6 14 4 / 0.65), 0 10px 0 rgb(12 10 10 / 0.72);
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.8),
+			0 14px 28px -6px rgb(4 12 4 / 0.52),
+			0 34px 64px -14px rgb(4 10 4 / 0.62);
 	}
 
 	.viewport.shot {
@@ -192,7 +197,7 @@
 	@media (max-width: 1000px) {
 		.hero {
 			min-height: auto;
-			padding-bottom: 92px;
+			padding-bottom: 112px;
 			background-image:
 				linear-gradient(180deg, rgb(14 22 7 / 0.78) 0%, rgb(14 22 7 / 0.44) 60%, rgb(14 22 7 / 0.35) 100%),
 				url(/img/game/yard-day-small.avif);
@@ -223,6 +228,13 @@
 
 		.viewport::after {
 			display: none;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.actions .press {
+			padding-inline: 16px;
+			font-size: 17px;
 		}
 	}
 

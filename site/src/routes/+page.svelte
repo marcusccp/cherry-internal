@@ -90,17 +90,30 @@
 		isolation: isolate;
 	}
 
-	/* The painted garden fades into the dark lawn that covers the rest of the page. */
+	/* The painted garden sits behind Dave, Penny and the menu heading, ending cleanly behind the grass strip at every width. */
 	.night::after {
 		position: absolute;
 		top: 0;
 		right: 0;
 		left: 0;
 		z-index: -2;
-		height: max(45.8vw, 687px);
+		height: 365px;
 		background: url(/img/art/night-garden.avif) 50% 0 / auto 100%;
-		mask-image: linear-gradient(#000 38%, transparent 72%);
+		mask-image: linear-gradient(#000 72%, transparent 98%);
 		content: '';
+	}
+
+	@media (max-width: 900px) {
+		.night::after {
+			height: 530px;
+			mask-image: linear-gradient(#000 76%, transparent 98%);
+		}
+	}
+
+	@media (max-width: 500px) {
+		.night::after {
+			height: calc(50vw + 275px);
+		}
 	}
 
 	.night::before {
@@ -139,6 +152,19 @@
 		aspect-ratio: 734 / 1229;
 		background-position: 100% 0;
 		background-image: url(/img/art/zombies.avif);
+	}
+
+	@media (min-width: 1921px) {
+		.army {
+			left: calc(50% - 960px);
+			mask-image: linear-gradient(90deg, transparent, #000 12%);
+		}
+
+		.army.zombies {
+			right: calc(50% - 960px);
+			left: auto;
+			mask-image: linear-gradient(270deg, transparent, #000 12%);
+		}
 	}
 
 	@media (max-width: 1100px) {

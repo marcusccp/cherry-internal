@@ -114,6 +114,43 @@ body {
 	font: 600 17px/1.55 var(--ui);
 	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
+	transition: background-color 220ms var(--ease);
+}
+
+:root[data-world='egypt'] {
+	--night: #272014;
+	--soft: #e6dac2;
+}
+
+:root[data-world='egypt'] body {
+	background: linear-gradient(rgb(18 14 8 / 0.78), rgb(18 14 8 / 0.78)), url(/img/game/ui/world-egypt.webp) 0 0 / 260px auto;
+}
+
+:root[data-world='pirate'] {
+	--night: #19242e;
+	--soft: #cde0eb;
+}
+
+:root[data-world='pirate'] body {
+	background: linear-gradient(rgb(10 18 26 / 0.78), rgb(10 18 26 / 0.78)), url(/img/game/ui/world-pirate.webp) 0 0 / 260px auto;
+}
+
+:root[data-world='cowboy'] {
+	--night: #2a1d14;
+	--soft: #e7d5c5;
+}
+
+:root[data-world='cowboy'] body {
+	background: linear-gradient(rgb(22 14 8 / 0.8), rgb(22 14 8 / 0.8)), url(/img/game/ui/world-cowboy.webp) 0 0 / 260px auto;
+}
+
+:root[data-world='dark'] {
+	--night: #1f1729;
+	--soft: #d9cee8;
+}
+
+:root[data-world='dark'] body {
+	background: linear-gradient(rgb(14 10 22 / 0.74), rgb(14 10 22 / 0.74)), url(/img/game/ui/world-dark.webp) 0 0 / 260px auto;
 }
 
 h1,

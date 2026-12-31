@@ -39,6 +39,8 @@ end)`
 	let activeExample = $state(0);
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+	let toast = $state('');
+	let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const currentExample = $derived(EXAMPLES[activeExample]);
 	const lines = $derived(tokenize(currentExample.source));
@@ -47,14 +49,20 @@ end)`
 		try {
 			await navigator.clipboard.writeText(currentExample.source);
 			copied = true;
+			toast = `Copied ${currentExample.name}`;
 			clearTimeout(copyTimer);
+			clearTimeout(toastTimer);
 			copyTimer = setTimeout(() => (copied = false), 1500);
+			toastTimer = setTimeout(() => (toast = ''), 2200);
 		} catch {
 			copied = false;
 		}
 	}
 
-	onDestroy(() => clearTimeout(copyTimer));
+	onDestroy(() => {
+		clearTimeout(copyTimer);
+		clearTimeout(toastTimer);
+	});
 
 	const GUIDES = [
 		['Quickstart', '/docs/quickstart.html'],
@@ -71,7 +79,7 @@ end)`
 	<div class="stage">
 		<div class="board">
 			<div class="card green">
-				<h3>Lua 5.3</h3>
+				<h3><span class="ribbon-title">Lua 5.3</span></h3>
 				<div class="body">
 					<div class="well media">
 						{#if LUA_MEDIA.video}
@@ -140,6 +148,10 @@ end)`
 	</div>
 </section>
 
+{#if toast}
+	<div class="tip-toast" role="status" aria-live="polite">{toast}</div>
+{/if}
+
 <style>
 	section {
 		width: var(--page);
@@ -207,6 +219,47 @@ end)`
 	.green {
 		--from: #74b40c;
 		--to: #477a00;
+	}
+
+	.green h3 {
+		padding: 8px 16px 10px;
+	}
+
+	.ribbon-title {
+		display: inline-grid;
+		place-items: center;
+		width: min(320px, 88%);
+		aspect-ratio: 562 / 108;
+		padding-bottom: 6px;
+		background: url(/img/game/ui/ribbon.webp) 50% 50% / contain no-repeat;
+		font-size: clamp(24px, 3.2vw, 34px);
+		line-height: 1;
+	}
+
+	.tip-toast {
+		position: fixed;
+		right: 0;
+		bottom: max(24px, env(safe-area-inset-bottom));
+		left: 0;
+		z-index: 60;
+		padding: 12px 20px;
+		border-top: 2px solid rgb(244 238 214 / 0.25);
+		border-bottom: 2px solid rgb(244 238 214 / 0.25);
+		background: rgb(16 12 8 / 0.86);
+		color: #fff3a8;
+		font: 700 clamp(19px, 2.2vw, 24px)/1.2 var(--display);
+		text-align: center;
+		paint-order: stroke fill;
+		-webkit-text-stroke: 4px var(--ink);
+		pointer-events: none;
+		animation: tip-in 180ms var(--ease);
+	}
+
+	@keyframes tip-in {
+		from {
+			opacity: 0;
+			translate: 0 10px;
+		}
 	}
 
 	.body {
@@ -375,6 +428,17 @@ end)`
 
 		.info p {
 			font-size: 19px;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.edge .press {
+			padding-inline: 14px;
+			font-size: 17px;
+		}
+
+		.note {
+			padding: 12px 14px;
 		}
 	}
 </style>

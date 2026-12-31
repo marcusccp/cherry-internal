@@ -80,6 +80,12 @@
 		border-width: 0 3px 3px 0;
 	}
 
+	@media (max-width: 520px) {
+		p.top {
+			max-width: min(260px, 100vw - 32px);
+		}
+	}
+
 	@keyframes say {
 		from {
 			opacity: 0;

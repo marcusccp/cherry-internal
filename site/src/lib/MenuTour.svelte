@@ -12,8 +12,6 @@
 		alt: string;
 	};
 
-	const TABS = ['Cheats', 'World', 'Troll', 'Visual', 'Profile', 'Scripts', 'Settings'] as const;
-
 	/** Set `video` on any slide (e.g. '/media/troll.mp4') to swap that screenshot for a recorded clip. */
 	const SLIDES: Slide[] = [
 		{ id: 'cheats-economy', tab: 'Cheats', sub: 'Economy', img: '/docs/guide-cheats-41175bdbea6d.webp', video: null, alt: 'Cherry Cheats tab, Economy page showing sun, multiplier and auto-collect toggles' },
@@ -49,13 +47,6 @@
 
 	function next() {
 		index = (index + 1) % SLIDES.length;
-	}
-
-	function jumpToTab(tab: string) {
-		const matching = SLIDES.map((s, i) => (s.tab === tab ? i : -1)).filter((i) => i >= 0);
-		if (!matching.length) return;
-		const pos = matching.indexOf(index);
-		index = pos >= 0 ? matching[(pos + 1) % matching.length] : matching[0];
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -150,40 +141,32 @@
 			</button>
 		</div>
 
-		<div class="edge" role="group" aria-label="Menu tabs">
-			{#each TABS as tab (tab)}
-				<button
-					type="button"
-					class={['press', current.tab === tab ? 'green' : 'dark']}
-					aria-pressed={current.tab === tab}
-					data-sound="seed"
-					onclick={() => jumpToTab(tab)}
-				>{tab}</button>
-			{/each}
-		</div>
-
 		<div class="meta">
-			<div class="wave-meter" aria-hidden="true">
-				<div class="wave-fill" style:width="{progress}%"></div>
-				<img class="wave-flag" style:left="50%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
-				<img class="wave-flag" style:left="98%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
-				<img class="wave-head" style:left="{progress}%" src="/img/game/ui/head.webp" width="24" height="25" alt="" />
+			<div class="meta-bar">
+				<div class="wave-meter" aria-hidden="true">
+					<div class="wave-fill" style:width="{progress}%"></div>
+					<img class="wave-flag" style:left="50%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
+					<img class="wave-flag" style:left="98%" src="/img/game/ui/flag.webp" width="18" height="14" alt="" />
+					<img class="wave-head" style:left="{progress}%" src="/img/game/ui/head.webp" width="24" height="25" alt="" />
+				</div>
+
+				<div class="pager">
+					<button type="button" class="nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
+						<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+					</button>
+					<p class="status" aria-live="polite">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
+					<button type="button" class="nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
+						<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
+					</button>
+				</div>
 			</div>
 
-			<div class="pager">
-				<button type="button" class="nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
-					<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
-				</button>
-				<p class="status" aria-live="polite">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
-				<button type="button" class="nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
-					<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
-				</button>
-			</div>
-
-			<a class="feature-link" href="/docs/features.html">
-				<img src="/img/game/ui/preview.webp" width="24" height="23" alt="" />
-				See every feature
-			</a>
+			<p class="links">
+				<a class="feature-link" href="/docs/features.html">
+					<img src="/img/game/ui/preview.webp" width="24" height="23" alt="" />
+					See every feature
+				</a>
+			</p>
 		</div>
 	</div>
 </section>
@@ -259,19 +242,19 @@
 	.dave,
 	.penny {
 		position: absolute;
-		bottom: 0;
+		bottom: -26px;
 	}
 
 	.dave {
 		--h: clamp(200px, 19.5vw, 280px);
 		--bubble-left: 0;
-		left: 0;
+		left: max(0px, calc(50% - 760px));
 	}
 
 	.penny {
 		--h: clamp(150px, 15.5vw, 220px);
 		--bubble-right: 0;
-		right: 0;
+		right: max(0px, calc(50% - 760px));
 	}
 
 	h2,
@@ -294,6 +277,11 @@
 	@media (max-width: 900px) {
 		.duo {
 			margin-top: calc(min(50vw, 290px) + 22px);
+		}
+
+		.dave,
+		.penny {
+			bottom: -24px;
 		}
 
 		.dave {
@@ -328,7 +316,7 @@
 	.stage {
 		position: relative;
 		z-index: 2;
-		padding: 22px 24px 38px;
+		padding: 22px 24px 24px;
 	}
 
 	.well {
@@ -368,8 +356,9 @@
 
 	.zoom-tag {
 		position: absolute;
-		right: 10px;
-		bottom: 10px;
+		top: 8px;
+		right: 56px;
+		bottom: auto;
 		padding: 5px 10px;
 		border: 2px solid #f4eed6;
 		border-radius: 6px;
@@ -393,8 +382,9 @@
 
 	@media (max-width: 700px) {
 		.zoom-tag {
-			right: 6px;
-			bottom: 6px;
+			top: 5px;
+			right: 34px;
+			bottom: auto;
 			padding: 3px 7px;
 			font-size: 11px;
 		}
@@ -454,26 +444,22 @@
 		height: 48px;
 	}
 
-	/* Over the window, which itself is over the grass. */
-	.edge {
-		z-index: 3;
-		margin-top: -28px;
-		gap: 8px;
-	}
-
-	.edge .press {
-		min-height: 44px;
-		padding-inline: 14px;
-		font-size: 17px;
-	}
-
 	.meta {
+		margin-top: 16px;
+		text-align: center;
+	}
+
+	.meta-bar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 8px 18px;
-		margin-top: 14px;
+		gap: 10px 18px;
+	}
+
+	.links {
+		margin-top: 4px;
+		text-align: center;
 	}
 
 	.wave-meter {
@@ -633,9 +619,9 @@
 			display: grid;
 		}
 
-		.meta {
+		.meta-bar {
 			flex-direction: column;
-			gap: 8px;
+			gap: 10px;
 		}
 	}
 
@@ -651,23 +637,12 @@
 
 		.stage {
 			margin-inline: -10px;
-			padding: 18px 18px 40px;
+			padding: 18px 18px 20px;
 		}
 
 		.well {
 			padding: 5px;
 			border-image-width: 12px;
-		}
-
-		.edge {
-			gap: 6px;
-			margin-top: -26px;
-		}
-
-		.edge .press {
-			min-height: 44px;
-			padding-inline: 11px;
-			font-size: 14px;
 		}
 
 		.status {
@@ -683,6 +658,16 @@
 			right: -10px;
 			width: 48px;
 			height: 48px;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.wave-meter {
+			width: 120px;
+		}
+
+		.pager {
+			gap: 8px;
 		}
 	}
 </style>
