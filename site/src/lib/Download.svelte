@@ -67,9 +67,9 @@
 						<p>Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded. New versions install themselves.</p>
 						<p class="first">{first}</p>
 					</div>
-					<a class="press" href="/get/{id}" rel="external"><img src="/img/art/os-{id}.{id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />Download for {name}</a>
+					<a class="press" data-sound="get" href="/get/{id}" rel="external"><img src="/img/art/os-{id}.{id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />Download for {name}</a>
 					<ul class="rows">
-						{#each files as [file, label] (file)}<li><a href="/get/{id}-{file}" rel="external">{label}</a></li>{/each}
+						{#each files as [file, label] (file)}<li><a data-sound="get" href="/get/{id}-{file}" rel="external">{label}</a></li>{/each}
 					</ul>
 				</div>
 			</div>
@@ -84,7 +84,7 @@
 					<p>Install the userscript in Tampermonkey or Violentmonkey, then play at <a href="https://play.pvzge.com">play.pvzge.com</a>.</p>
 				</div>
 			</div>
-			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7.user.js">Install the userscript</a></div>
+			<div class="edge"><a class="press dark" data-sound="get" href="/downloads/Cherry-1.7.user.js">Install the userscript</a></div>
 		</div>
 		<div>
 			<div class="board">
@@ -93,7 +93,7 @@
 					<p>Add the ZIP file as a mod.</p>
 				</div>
 			</div>
-			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7-gpnext.zip" download>Download the mod</a></div>
+			<div class="edge"><a class="press dark" data-sound="get" href="/downloads/Cherry-1.7-gpnext.zip" download>Download the mod</a></div>
 		</div>
 	</div>
 

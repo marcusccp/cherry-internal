@@ -1,45 +1,98 @@
 <script lang="ts">
 	import PlantSprite from './PlantSprite.svelte';
+	import Smasher from './Smasher.svelte';
 
 	const LINKS = [
 		{ name: 'GitHub', coin: 'github', href: 'https://github.com/marcusccp' },
 		{ name: 'Facebook', coin: 'facebook', href: 'https://www.facebook.com/nam.nguyen2208/' },
 		{ name: 'Discord', coin: 'discord', href: 'https://discord.com/users/681045960977285150' }
 	];
+
+	/** Each hit leaves the sign hanging another way. */
+	const TILT = [0, 2.2, -1.5];
+	let hits = $state(0);
 </script>
 
 <section id="about" aria-labelledby="about-heading">
 	<h2 id="about-heading">About me</h2>
 
-	<!-- The window the game shows for a prize: a name on orange, the thing itself behind glass, a few words. -->
-	<div class="board">
-		<div class="card">
-			<h3>Marcus Nguyen</h3>
-			<div class="body">
-				<div class="glass" aria-hidden="true"><div><PlantSprite seed="cherry" /></div></div>
-				<p>
-					Hi, I'm Marcus. I made Cherry, the mod menu on this page, and Cherry Loader, the app that puts it into the game. I also made
-					<a href="https://github.com/marcusccp/lupo">lupo</a>, a video and audio downloader written in Rust.
-				</p>
-			</div>
+	<div class="row">
+		<div class="sign" style:--tilt="{TILT[hits % TILT.length]}deg">
+			{#key hits}
+				<div class={{ struck: hits > 0 }}>
+					<!-- The window the game shows for a prize: a name on orange, the thing itself behind glass, a few words. -->
+					<div class="board">
+						<div class="card">
+							<h3>Marcus Nguyen</h3>
+							<div class="body">
+								<div class="glass" aria-hidden="true"><div><PlantSprite seed="cherry" /></div></div>
+								<p>
+									Hi, I'm Marcus. I made Cherry, the mod menu on this page, and Cherry Loader, the app that puts it into the game. I also made
+									<a href="https://github.com/marcusccp/lupo">lupo</a>, a video and audio downloader written in Rust.
+								</p>
+							</div>
+						</div>
+					</div>
+					<div class="edge">
+						{#each LINKS as { name, coin, href } (name)}
+							<a class="coin" data-sound="coin" {href} aria-label={name} title={name} style:--up="url(/img/game/ui/coin-{coin}.webp)" style:--down="url(/img/game/ui/coin-{coin}-on.webp)"></a>
+						{/each}
+					</div>
+				</div>
+			{/key}
 		</div>
-	</div>
-	<div class="edge">
-		{#each LINKS as { name, coin, href } (name)}
-			<a class="coin" data-sound="click" {href} aria-label={name} title={name} style:--up="url(/img/game/ui/coin-{coin}.webp)" style:--down="url(/img/game/ui/coin-{coin}-on.webp)"></a>
-		{/each}
+		<div class="smasher"><Smasher onhit={() => hits++} /></div>
 	</div>
 </section>
 
 <style>
 	section {
-		width: min(860px, var(--page));
+		width: var(--page);
 		margin: var(--gap) auto 0;
 	}
 
 	h2 {
 		margin-bottom: 26px;
 		text-align: center;
+	}
+
+	.row {
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+	}
+
+	.sign {
+		width: min(800px, 100%);
+		rotate: var(--tilt);
+		transform-origin: 0 0;
+		transition: rotate 140ms ease-in;
+	}
+
+	/* He hits the right end, so that end drops and rattles. */
+	.struck {
+		transform-origin: 0 0;
+		animation: struck 420ms ease-out;
+	}
+
+	@keyframes struck {
+		0% {
+			transform: rotate(3deg);
+		}
+
+		30% {
+			transform: rotate(-1.4deg);
+		}
+
+		60% {
+			transform: rotate(0.7deg);
+		}
+	}
+
+	.smasher {
+		--s: 0.8;
+		z-index: 2;
+		margin: 0 0 6px 18px;
 	}
 
 	.board {
@@ -76,7 +129,7 @@
 	}
 
 	p {
-		padding-top: 8px;
+		padding: 8px 20px 0 0;
 		color: #453b05;
 		font: 700 25px/1.42 var(--display);
 		letter-spacing: 0.01em;
@@ -105,7 +158,37 @@
 		background: var(--down) 50% / contain no-repeat;
 	}
 
+	/* No room beside the sign, so he stands on top of it. */
+	@media (max-width: 1179px) {
+		.row {
+			position: relative;
+			margin-top: 190px;
+		}
+
+		.smasher {
+			--s: 0.5;
+			position: absolute;
+			right: max(24px, 50% - 340px);
+			bottom: calc(100% - 9px);
+			margin: 0;
+		}
+
+		p {
+			padding-right: 0;
+		}
+	}
+
 	@media (max-width: 700px) {
+		/* The sign is as wide as the screen here, so it can only lean a little. */
+		.sign {
+			rotate: calc(var(--tilt) * 0.4);
+			transform-origin: 50% 0;
+		}
+
+		.struck {
+			animation: none;
+		}
+
 		.board {
 			margin-inline: -10px;
 			padding: 26px 24px 58px;

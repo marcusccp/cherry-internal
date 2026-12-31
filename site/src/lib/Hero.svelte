@@ -90,6 +90,7 @@
 		const typing = (event.target as HTMLElement).closest?.('input[type="text"], textarea, [contenteditable]');
 		if (event.code !== 'KeyP' || typing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		open = !open;
+		play(open ? 'menu-on' : 'menu-off');
 	}
 
 	onMount(() => {
@@ -131,7 +132,7 @@
 
 {#snippet toggle(label: string, key: keyof typeof lawn.mods)}
 	<label class="toggle">
-		<input type="checkbox" bind:checked={lawn.mods[key]} />
+		<input type="checkbox" data-sound="tick" bind:checked={lawn.mods[key]} />
 		<span class="box" aria-hidden="true"></span>
 		{label}
 	</label>
@@ -248,7 +249,7 @@
 				<div class="menu" role="group" aria-label="Cherry menu demo">
 					<div class="titlebar">
 						<Wordmark size={24} color="#f3f3f3" />
-						<button type="button" class="key" onclick={() => (open = false)}>Hide (P)</button>
+						<button type="button" class="key" data-sound="menu-off" onclick={() => (open = false)}>Hide (P)</button>
 					</div>
 					<div class="cards">
 						<fieldset>
@@ -265,19 +266,19 @@
 						</fieldset>
 						<label class="speed">
 							<span>Game speed <output>{speed}x</output></span>
-							<input type="range" min="0.25" max="5" step="0.25" bind:value={speed} style:--at="{((speed - 0.25) / 4.75) * 100}%" />
+							<input type="range" min="0.25" max="5" step="0.25" bind:value={speed} onchange={() => play('volume')} style:--at="{((speed - 0.25) / 4.75) * 100}%" />
 						</label>
 						<div class="buttons">
 							<button type="button" onclick={send}>Zombie horde</button>
-							<button type="button" onclick={() => say(lawn.toss(), 'tossed')}>Toss everyone</button>
-							<button type="button" onclick={() => say(lawn.snap(), 'turned to dust')}>Thanos snap</button>
-							<button type="button" class="red" onclick={() => say(lawn.killAll(), 'wiped')}>Kill all zombies</button>
+							<button type="button" data-sound="toss" onclick={() => say(lawn.toss(), 'tossed')}>Toss everyone</button>
+							<button type="button" data-sound="snap" onclick={() => say(lawn.snap(), 'turned to dust')}>Thanos snap</button>
+							<button type="button" class="red" data-sound="boom" onclick={() => say(lawn.killAll(), 'wiped')}>Kill all zombies</button>
 						</div>
 					</div>
 					<p class="status"><span role="status">{status || 'Click a zombie to hit it.'}</span><span>Kills {lawn.kills}</span></p>
 				</div>
 			{:else}
-				<button type="button" class="reopen" onclick={() => (open = true)}>Show menu (P)</button>
+				<button type="button" class="reopen" data-sound="menu-on" onclick={() => (open = true)}>Show menu (P)</button>
 			{/if}
 		</div>
 	</div>

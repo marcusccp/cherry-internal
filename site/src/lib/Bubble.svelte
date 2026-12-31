@@ -1,6 +1,6 @@
 <script lang="ts">
 	/** `side` is where the bubble sits, seen from the one who talks. In the game Dave, Penny and Dr. Zomboss each have their own lettering. */
-	let { text, side = 'right', who = '' }: { text: string; side?: 'left' | 'right'; who?: string } = $props();
+	let { text, side = 'right', who = '' }: { text: string; side?: 'left' | 'right' | 'top'; who?: string } = $props();
 </script>
 
 <p class={[side, who]}>{text}</p>
@@ -28,7 +28,7 @@
 	p {
 		position: relative;
 		width: max-content;
-		max-width: 270px;
+		max-width: min(270px, 100vw - 172px);
 		padding: 14px 18px 16px;
 		border: 3px solid #17210a;
 		border-radius: 18px;
@@ -71,6 +71,13 @@
 	.left::after {
 		right: -11px;
 		transform: scaleX(-1) skewY(-30deg);
+	}
+
+	.top::after {
+		bottom: -11px;
+		left: calc(50% - 9px);
+		transform: skewX(-30deg);
+		border-width: 0 3px 3px 0;
 	}
 
 	@keyframes say {

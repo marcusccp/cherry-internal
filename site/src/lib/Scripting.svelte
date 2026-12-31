@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import Zombie, { type Kind } from './Zombie.svelte';
+	import { play } from './sound.svelte';
+	import Talker from './Talker.svelte';
 
 	const source = `local hud = cherry.hud.text("waves", {
   title = "Wave", text = "Waiting"
@@ -64,6 +66,9 @@ end)`;
 			next -= dt;
 			if (next <= 0 && wave < WAVES) {
 				wave++;
+				// The two flags on the meter.
+				if (wave === 3) play('wave', 0.4);
+				if (wave === WAVES) play('final-wave', 0.4);
 				next = 2.4;
 				send(wave > 2 ? 2 : 1);
 			}
@@ -87,6 +92,20 @@ end)`;
 	<p class="lead">Seven lines put a wave counter on the screen. Press Execute to watch a short replay.</p>
 
 	<div class="stage">
+		<div class="boss">
+			<Talker
+				name="Dr. Zomboss"
+				voice="zomboss"
+				side="left"
+				art={{ src: '/img/game/zomboss.avif', width: 354, height: 589 }}
+				lines={[
+					'So this is where you change the rules. My zombies would like a word.',
+					'I earned my doctorate in thanatology in only two weeks. You needed a mod menu.',
+					'Go on, press Execute. Watch my zombies walk. Beautiful, yes?',
+					'Stop poking the robot. It was expensive.'
+				]}
+			/>
+		</div>
 		<!-- Laid out like the Executor page in Cherry. -->
 		<div class="editor">
 			<div class="tabs"><span>wave-hud</span></div>
@@ -96,8 +115,8 @@ end)`;
 							>{#each tokens as token, at (at)}<span class={token.kind}>{token.text}</span>{/each}{'\n'}</span
 						>{/each}</code></pre>
 			<div class="tools">
-				<button type="button" onclick={execute}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L20 12L6 22Z" /></svg>Execute</button>
-				<button type="button" disabled={!widget} onclick={stop}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V20H4Z" /></svg>Stop</button>
+				<button type="button" data-sound="rock" onclick={execute}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L20 12L6 22Z" /></svg>Execute</button>
+				<button type="button" data-sound="seed-back" disabled={!widget} onclick={stop}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V20H4Z" /></svg>Stop</button>
 				<span role="status">{running ? 'Running' : widget ? 'Idle' : ''}</span>
 			</div>
 		</div>
@@ -159,6 +178,37 @@ end)`;
 		position: relative;
 		margin-top: 34px;
 		padding-bottom: 40px;
+	}
+
+	/* He stands on the window's right corner. */
+	.boss {
+		--h: clamp(300px, 27vw, 400px);
+		position: absolute;
+		right: 40px;
+		bottom: calc(100% - 9px);
+		z-index: 2;
+	}
+
+	@media (min-width: 701px) {
+		section {
+			margin-top: calc(var(--gap) + 84px);
+		}
+
+		h2,
+		.lead {
+			max-width: min(58ch, 100% - 290px);
+		}
+	}
+
+	@media (max-width: 700px) {
+		.stage {
+			margin-top: 262px;
+		}
+
+		.boss {
+			--h: 240px;
+			right: 14px;
+		}
 	}
 
 	.game {

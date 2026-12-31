@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Talker from './Talker.svelte';
 
 	type Demo = Window & { __cherry?: { ui: { show(tab: string, page: string): void } } };
 
@@ -12,6 +13,7 @@
 
 	let stage = $state<HTMLDivElement>();
 	let frame = $state<HTMLIFrameElement>();
+	let wide = $state(true);
 	let load = $state(false);
 	let status = $state<'waiting' | 'ready' | 'failed'>('waiting');
 
@@ -23,6 +25,12 @@
 	}
 
 	onMount(() => {
+		// On a wide screen they talk toward each other. On a phone there is only room above them.
+		const room = window.matchMedia('(min-width: 901px)');
+		const fit = () => (wide = room.matches);
+		fit();
+		room.addEventListener('change', fit);
+
 		// The menu is a 1.6 MB script, so it loads only when someone scrolls close to it.
 		let timer: ReturnType<typeof setTimeout>;
 		const watcher = new IntersectionObserver(
@@ -42,6 +50,7 @@
 
 		window.addEventListener('message', onmessage);
 		return () => {
+			room.removeEventListener('change', fit);
 			watcher.disconnect();
 			clearTimeout(timer);
 			window.removeEventListener('message', onmessage);
@@ -53,6 +62,34 @@
 	<h2 id="menu-heading">Try the real menu</h2>
 	<p class="lead">This is Cherry itself, running on a practice lawn. Open the tabs, flip the switches and see what happens.</p>
 
+	<!-- Dave on the left and Penny on the right, at the two sides of the screen, as in the game. -->
+	<div class="duo">
+		<div class="dave">
+			<Talker
+				name="Crazy Dave"
+				voice="dave"
+				side={wide ? 'right' : 'top'}
+				art={{ src: '/img/game/dave.avif', width: 396, height: 570, rows: 4, stand: [14, 3.4], say: [10, 1.5] }}
+				lines={[
+					"Greetings, neighbor! The name's Crazy Dave. But you can just call me Crazy Dave.",
+					'Press P in the game and the menu shows up. Press it again and it hides. Like my taco!',
+					"Why do I wear a pot on my head? Because I'm CRAAAZY!",
+					'Click the tabs in that menu, neighbor. They all work. I checked with my elbow.',
+					'Wabby wabbo!'
+				]}
+			/>
+		</div>
+		<div class="penny">
+			<Talker
+				name="Penny"
+				voice="penny"
+				noise="engine"
+				side={wide ? 'left' : 'top'}
+				art={{ src: '/img/game/penny.avif', width: 676, height: 440, rows: 4, stand: [12, 1.4], say: [12, 1.4] }}
+				lines={['Let me postulate: Dave wants to go back in time to eat his taco. Again.', 'My engine is running. It is not recommended to turn it off.', 'My scanners detect one large zombie further down this page.']}
+			/>
+		</div>
+	</div>
 	<div class="stage board" bind:this={stage}>
 		<div class="screen">
 			<picture class={{ hidden: status === 'ready' }}>
@@ -93,8 +130,88 @@
 
 	.stage {
 		position: relative;
-		margin-top: 28px;
+		z-index: 2;
 		padding: 26px 26px 48px;
+	}
+
+	/* It takes no room itself. They rise from its bottom edge, behind the grass and at both sides of the screen. */
+	.duo {
+		position: relative;
+		left: 50%;
+		z-index: 1;
+		width: 100vw;
+		height: 0;
+		margin-top: 44px;
+		translate: -50%;
+		pointer-events: none;
+	}
+
+	.duo::after {
+		position: absolute;
+		right: 0;
+		bottom: -34px;
+		left: 0;
+		height: 84px;
+		background: url(/img/art/grass-trim.avif) 50% 100% / auto 100% repeat-x;
+		mask-image: linear-gradient(#000 70%, transparent);
+		content: '';
+	}
+
+	.dave,
+	.penny {
+		position: absolute;
+		bottom: 0;
+	}
+
+	.dave {
+		--h: clamp(290px, 31vw, 500px);
+		--bubble-left: 0;
+		left: 0;
+	}
+
+	.penny {
+		--h: clamp(210px, 24vw, 390px);
+		--bubble-right: 0;
+		right: 0;
+	}
+
+	h2,
+	.lead {
+		width: fit-content;
+		margin-inline: auto;
+		text-align: center;
+	}
+
+	@media (min-width: 901px) {
+		h2 {
+			font-size: clamp(34px, 3.6vw, 58px);
+		}
+
+		.lead {
+			max-width: min(26em, 32vw);
+		}
+
+		/* Penny is wider than Dave, so the middle between them is a bit to the left. */
+		h2,
+		.lead {
+			translate: -6vw;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.duo {
+			margin-top: calc(min(56vw, 330px) + 30px);
+		}
+
+		.dave {
+			--h: min(56vw, 330px);
+			--bubble-left: 10px;
+		}
+
+		.penny {
+			--h: min(39vw, 230px);
+			--bubble-right: 10px;
+		}
 	}
 
 	.screen {
@@ -140,6 +257,11 @@
 		border-radius: 5px;
 		background: var(--panel);
 		font-size: 14px;
+	}
+
+	/* Over the window, which itself is over the grass. */
+	.edge {
+		z-index: 3;
 	}
 
 	.links {
