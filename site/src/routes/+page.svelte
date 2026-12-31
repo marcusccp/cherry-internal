@@ -1,4 +1,5 @@
 <script lang="ts">
+	import About from '$lib/About.svelte';
 	import Download from '$lib/Download.svelte';
 	import Footer from '$lib/Footer.svelte';
 	import Hero from '$lib/Hero.svelte';
@@ -6,7 +7,17 @@
 	import Scripting from '$lib/Scripting.svelte';
 	import Stroller from '$lib/Stroller.svelte';
 	import Talker from '$lib/Talker.svelte';
+	import { onclick, onpointerdown, warm } from '$lib/sound.svelte';
+	import { onMount } from 'svelte';
+
+	onMount(() => {
+		const timer = setTimeout(warm, 1200);
+		return () => clearTimeout(timer);
+	});
 </script>
+
+<!-- Captured, so a button is read before its own click changes it. -->
+<svelte:window onclickcapture={onclick} {onpointerdown} />
 
 <svelte:head>
 	<title>Cherry, the mod menu for PvZ2 Gardendless</title>
@@ -21,6 +32,7 @@
 			<div class="rail">
 				<Talker
 					name="Crazy Dave"
+					voice="dave"
 					idle="sway"
 					src="/img/game/dave.avif"
 					width={336}
@@ -41,6 +53,7 @@
 			<div class="rail right">
 				<Talker
 					name="Dr. Zomboss"
+					voice="zomboss"
 					idle="loom"
 					src="/img/game/zomboss.avif"
 					width={354}
@@ -61,13 +74,14 @@
 			<div class="chase">
 				<Talker
 					name="Penny"
+					voice="penny"
 					idle="rumble"
 					src="/img/game/penny.avif"
 					width={960}
 					height={768}
 					lines={['Let me postulate: Dave wants to go back in time to eat his taco. Again.', 'User Dave is not in the vehicle. This is a problem.', 'My scanners detect one large zombie behind us.']}
 				/>
-				<Talker name="Gargantuar" idle="stomp" src="/img/game/gargantuar.avif" width={583} height={575} side="left" lines={['GRAAAARGH!', 'Van. Smash van.', 'Imp throw self this time.']} />
+				<Talker name="Gargantuar" voice="gargantuar" idle="stomp" src="/img/game/gargantuar.avif" width={583} height={575} side="left" lines={['GRAAAARGH!', 'Van. Smash van.', 'Imp throw self this time.']} />
 			</div>
 		</div>
 		<div class="scene">
@@ -75,6 +89,7 @@
 			<div class="rail right walk"><Stroller cast={['bully']} side="right" /></div>
 			<Download />
 		</div>
+		<About />
 	</div>
 </main>
 <Footer />

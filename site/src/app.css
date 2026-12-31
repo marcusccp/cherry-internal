@@ -29,8 +29,6 @@
 	--line: #303030;
 	/* A raised slab: light top edge, thick dark side, shadow on the ground. For Cherry's own dark surfaces. */
 	--slab: inset 0 1px 0 #4a4a4e, inset 0 0 0 1px #343437, 0 0 0 2px #0c0c0d, 0 8px 0 2px #0c0c0d, 0 24px 34px rgb(4 12 12 / 0.5);
-	/* The game's own panel, like its buttons: cream rim between two dark lines, standing on a thick base. */
-	--board: 0 0 0 2px #14100f, 0 0 0 6px #f4efe4, 0 0 0 8px #14100f, 0 9px 0 8px #14100f, 0 26px 30px rgb(4 12 12 / 0.5);
 	--text: #ecebed;
 	--dim: #b4b2b8;
 	--cherry: #e45859;
@@ -205,9 +203,94 @@ img {
 	border-image-source: url(/img/game/ui/brown-down.webp);
 }
 
+.press.purple {
+	border-image-source: url(/img/game/ui/purple.webp);
+	--under: #7a4bdc, #46286f;
+}
+
+.press.purple:active {
+	border-image-source: url(/img/game/ui/purple-down.webp);
+}
+
 .press:disabled {
 	border-image-source: url(/img/game/ui/grey.webp);
 	--under: #6e7473, #3b403f;
 	filter: none;
 	cursor: default;
+}
+
+/* The window the game puts its pause and settings menus in. */
+.board {
+	border: 0 solid;
+	border-image: url(/img/game/ui/board.webp) 80 fill / 54px;
+	/* Shows through the hairline gaps between slices, as on the buttons. */
+	background:
+		linear-gradient(#ab7042 0 0) 50% / calc(100% - 24px) calc(100% - 88px) no-repeat border-box,
+		linear-gradient(#ab7042 0 0) 50% / calc(100% - 88px) calc(100% - 24px) no-repeat border-box;
+}
+
+@media (max-width: 700px) {
+	.board {
+		border-image-width: 40px;
+	}
+}
+
+/* Grass and bolts on the window's top edge. */
+.topper {
+	position: relative;
+	z-index: 1;
+	width: min(62%, 430px);
+	margin: 0 auto -58px;
+	pointer-events: none;
+}
+
+/* Buttons stand on the window's bottom edge, half in and half out. */
+.edge {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	margin-top: -36px;
+}
+
+/* The rows of the game's settings menu. */
+.rows {
+	display: grid;
+	gap: 2px 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rows a,
+.paper {
+	border: 0 solid;
+	border-image: url(/img/game/ui/row.webp) 14 20 17 15 fill / 14px 20px 17px 15px;
+}
+
+.rows a {
+	display: flex;
+	align-items: center;
+	min-height: 46px;
+	padding: 0 14px 4px;
+	color: #fff;
+	font: 700 20px/1 var(--display);
+	letter-spacing: 0.045em;
+	word-spacing: 0.08em;
+	paint-order: stroke fill;
+	-webkit-text-stroke: 4px var(--ink);
+}
+
+/* A row that is on turns green. */
+.rows a:is(:hover, :focus-visible) {
+	border-image-source: url(/img/game/ui/row-on.webp);
+	color: #fff;
+}
+
+/* Reading text on a window sits on the same cream. */
+.paper {
+	padding: 14px 20px 18px;
+	color: var(--ink);
 }

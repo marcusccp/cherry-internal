@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Bubble from './Bubble.svelte';
+	import { play } from './sound.svelte';
 
 	type Hole = { left: number; who: string; tough: number; up: boolean; hits: number; hurt: boolean; boss: boolean };
 
@@ -37,14 +38,6 @@
 		return { x: event.clientX - box.left, y: event.clientY - box.top };
 	}
 
-	/** Loaded with the first swing, so nobody downloads sound they never hear. A copy per hit lets quick hits overlap. */
-	const sounds: Record<string, HTMLAudioElement> = {};
-	function play(name: 'swing' | 'bonk', volume: number) {
-		const sound = (sounds[name] ??= new Audio(`/audio/${name}.m4a`)).cloneNode() as HTMLAudioElement;
-		sound.volume = volume;
-		sound.play().catch(() => {});
-	}
-
 	function swing(event: PointerEvent) {
 		mallet = spot(event);
 		swings++;
@@ -73,6 +66,7 @@
 		if (hole.hits > 0) return;
 		whacked++;
 		hole.up = false;
+		play('limb');
 		if (hole.boss)
 			later(9000, () => {
 				hole.hits = hole.tough;

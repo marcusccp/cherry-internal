@@ -1,23 +1,32 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import Header from './Header.svelte';
+	import Pause from './Pause.svelte';
 	import Wordmark from './Wordmark.svelte';
 	import Zombie from './Zombie.svelte';
 	import PlantSprite from './PlantSprite.svelte';
-	import { COLUMNS, Lawn, MAX_ARMOR, MAX_HEALTH, ROWS, SEEDS, type Seed } from './lawn.svelte';
+	import { COLUMNS, Lawn, MAX_ARMOR, MAX_HEALTH, ROWS, SEEDS, type Seed, type Sun, type Walker } from './lawn.svelte';
 	import { NAMES } from './Zombie.svelte';
+	import { play } from './sound.svelte';
 
 	const PACKETS: Seed[] = ['sunflower', 'peashooter', 'wallnut', 'cherry'];
 
-	const lawn = new Lawn();
+	const fresh = () => Object.assign(new Lawn(), { onnews: (text: string) => (status = text), onboom: () => play('boom', 0.6) });
+	let lawn = $state.raw(fresh());
 	let field = $state<HTMLDivElement>();
 	let bank = $state<HTMLDivElement>();
 	let open = $state(true);
+	let paused = $state(false);
 	let speed = $state(1);
 	let status = $state('');
 	let chosen = $state<Seed | null>(null);
 
-	lawn.onnews = (text) => (status = text);
+	function restart() {
+		lawn = Object.assign(fresh(), { lanes: lawn.lanes });
+		speed = 1;
+		status = '';
+		chosen = null;
+	}
 
 	/** A spot on the lawn in tiles. Container units keep moving things off the layout path. */
 	const at = (x: number, y: number) => `${((x / COLUMNS) * 100).toFixed(3)}cqw ${((y / ROWS) * 100).toFixed(3)}cqh`;
@@ -28,6 +37,7 @@
 
 	function send() {
 		const count = lawn.horde();
+		if (count) play('groan');
 		status = count ? `${count} zombies on the way.` : 'The lawn is full.';
 	}
 
@@ -36,6 +46,8 @@
 	/** `keyboard` moves focus to the lawn, since the tiles come before the packets on the page. */
 	async function pick(seed: Seed, keyboard: boolean) {
 		const { name, cost } = SEEDS[seed];
+		const open = chosen !== seed && lawn.affordable(seed) && lawn.ready(seed);
+		play(open ? 'seed' : chosen === seed ? 'seed-back' : 'buzzer');
 		if (chosen === seed) chosen = null;
 		else if (!lawn.affordable(seed)) status = `${name} costs ${cost} sun. Turn on Unlimited sun.`;
 		else if (!lawn.ready(seed)) status = `${name} is recharging. Turn on No cooldown.`;
@@ -47,6 +59,19 @@
 		}
 	}
 
+	/** A hat rings, a head comes off. */
+	function hit(zombie: Walker) {
+		if (zombie.state !== 'walk') return;
+		const hat = zombie.armor > 0 && zombie.kind !== 'basic' ? zombie.kind : null;
+		lawn.hit(zombie, 60);
+		play(lawn.zombies.find((z) => z.id === zombie.id)?.state === 'dying' ? 'limb' : (hat ?? 'bonk'));
+	}
+
+	function collect(sun: Sun) {
+		play('sun');
+		lawn.collect(sun);
+	}
+
 	function drop() {
 		const held = field?.contains(document.activeElement) ? bank?.querySelector<HTMLElement>('[aria-pressed="true"]') : null;
 		chosen = null;
@@ -55,6 +80,7 @@
 
 	function sow(lane: number, column: number) {
 		if (!chosen || !lawn.plant(chosen, lane, column)) return;
+		play('plant');
 		status = `${SEEDS[chosen].name} planted.`;
 		drop();
 	}
@@ -88,7 +114,7 @@
 		function move(now: number) {
 			const dt = Math.min((now - last) / 1000, 0.05) * speed;
 			last = now;
-			if (visible) lawn.step(dt, calm);
+			if (visible && !paused) lawn.step(dt, calm);
 			frame = requestAnimationFrame(move);
 		}
 
@@ -125,7 +151,7 @@
 					class={['spot', 'walker', z.state]}
 					tabindex="-1"
 					aria-hidden="true"
-					onpointerdown={() => lawn.hit(z, 60)}
+					onpointerdown={() => hit(z)}
 					style:z-index={z.lane * 10 + 2}
 					style:translate={at(z.x, z.lane + 0.84 - z.y)}
 				>
@@ -158,8 +184,8 @@
 					type="button"
 					class="sun"
 					aria-label="Collect 50 sun"
-					onpointerenter={() => lawn.collect(sun)}
-					onclick={() => lawn.collect(sun)}
+					onpointerenter={() => collect(sun)}
+					onclick={() => collect(sun)}
 					style:translate={at(sun.x, sun.lane + 0.62)}
 				></button>
 			{/each}
@@ -182,7 +208,13 @@
 		</div>
 	</div>
 
-	<Header />
+	<Header>
+		<div class="hud">
+			<button type="button" class="fast" data-sound={speed === 2 ? 'fast-off' : 'fast-on'} aria-label="Double speed" aria-pressed={speed === 2} onclick={() => (speed = speed === 2 ? 1 : 2)}></button>
+			<button type="button" class="pause" data-sound="pause" aria-label="Pause" aria-haspopup="dialog" onclick={() => (paused = true)}></button>
+		</div>
+	</Header>
+	<Pause bind:open={paused} onrestart={restart} />
 
 	<div class="stage">
 		<div class="copy">
@@ -290,6 +322,41 @@
 		left: 16.7%;
 		width: 57.5%;
 		height: 68.2%;
+	}
+
+	/* Fast forward and pause, in the corner where the game keeps them. */
+	.hud {
+		display: flex;
+		gap: 4px;
+	}
+
+	.hud button {
+		width: 52px;
+		height: 52px;
+		padding: 0;
+		border: 0;
+		background: 50% / contain no-repeat;
+		cursor: pointer;
+	}
+
+	.hud button:hover {
+		filter: brightness(1.12);
+	}
+
+	.hud .fast {
+		background-image: url(/img/game/ui/fast.webp);
+	}
+
+	.hud .fast[aria-pressed='true'] {
+		background-image: url(/img/game/ui/fast-on.webp);
+	}
+
+	.hud .pause {
+		background-image: url(/img/game/ui/pause.webp);
+	}
+
+	.hud .pause:active {
+		background-image: url(/img/game/ui/pause-on.webp);
 	}
 
 	.stage {

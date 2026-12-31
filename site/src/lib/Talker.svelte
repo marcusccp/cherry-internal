@@ -1,15 +1,18 @@
 <script lang="ts" module>
 	/** Only one of them talks at a time. */
 	const floor = $state<{ speaker: string | null }>({ speaker: null });
+	let voice: HTMLAudioElement | undefined;
 </script>
 
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import Bubble from './Bubble.svelte';
+	import { play } from './sound.svelte';
 
-	type Props = { name: string; src: string; width: number; height: number; side?: 'left' | 'right'; lines: string[]; idle: 'sway' | 'loom' | 'rumble' | 'stomp' };
+	/** `voice` is the name of the sound files. There is one per line. */
+	type Props = { name: string; voice: string; src: string; width: number; height: number; side?: 'left' | 'right'; lines: string[]; idle: 'sway' | 'loom' | 'rumble' | 'stomp' };
 
-	let { name, src, width, height, side = 'right', lines, idle }: Props = $props();
+	let { name, voice: files, src, width, height, side = 'right', lines, idle }: Props = $props();
 
 	let said = $state(0);
 	const open = $derived(floor.speaker === name);
@@ -25,6 +28,8 @@
 		if (open) said++;
 		clearTimeout(timer);
 		floor.speaker = name;
+		voice?.pause();
+		voice = play(`${files}-${said % lines.length}`, 0.8);
 		timer = setTimeout(() => {
 			hush();
 			said++;

@@ -53,7 +53,7 @@
 	<h2 id="menu-heading">Try the real menu</h2>
 	<p class="lead">This is Cherry itself, running on a practice lawn. Open the tabs, flip the switches and see what happens.</p>
 
-	<div class="stage" bind:this={stage}>
+	<div class="stage board" bind:this={stage}>
 		<div class="screen">
 			<picture class={{ hidden: status === 'ready' }}>
 				<source media="(max-width: 700px)" srcset="/img/menu-troll-phone.webp" width="1110" height="1253" />
@@ -70,9 +70,9 @@
 
 	<noscript><p class="lead">Turn on JavaScript to play with the lawn and the menu. Downloads and docs work without it.</p></noscript>
 
-	<div class="places" role="group" aria-label="Things to try">
+	<div class="edge" role="group" aria-label="Things to try">
 		{#each places as [label, tab, page] (label)}
-			<button type="button" class="press dark" disabled={status !== 'ready'} onclick={() => go(tab, page)}>{label}</button>
+			<button type="button" class="press purple" disabled={status !== 'ready'} onclick={() => go(tab, page)}>{label}</button>
 		{/each}
 	</div>
 	<p class="links"><a href="/docs/features.html">See every feature</a></p>
@@ -94,13 +94,13 @@
 	.stage {
 		position: relative;
 		margin-top: 28px;
-		border: 3px solid #0c0c0d;
-		border-radius: 8px;
-		overflow: hidden;
+		padding: 26px 26px 48px;
 	}
 
 	.screen {
 		position: relative;
+		border: 3px solid #1a0f07;
+		border-radius: 12px;
 		aspect-ratio: 16 / 9;
 		background: url(/img/game/yard-night.avif) 0 0 / 100% 100%;
 		overflow: hidden;
@@ -142,23 +142,17 @@
 		font-size: 14px;
 	}
 
-	.places {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 10px;
-		margin-top: 20px;
-	}
-
-	.places button:disabled {
-		opacity: 0.6;
-		cursor: default;
-	}
-
 	.links {
-		margin-top: 8px;
+		margin-top: 12px;
+		text-align: center;
 	}
 
 	@media (max-width: 700px) {
+		.stage {
+			margin-inline: -10px;
+			padding: 20px 18px 44px;
+		}
+
 		.screen {
 			aspect-ratio: auto;
 			height: calc(56.25vw + 420px);

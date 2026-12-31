@@ -62,6 +62,7 @@ export class Lawn {
 	mods = $state({ sun: false, cooldown: false, collect: false, esp: true, freeze: false, moonwalk: false });
 	/** Called when something happens that the player should read. */
 	onnews: (text: string) => void = () => {};
+	onboom: () => void = () => {};
 	/** On wide screens the headline and the menu cover the upper lanes, so the fight stays in the lower two. */
 	lanes = $state([3, 4]);
 	#nextWalker = 5;
@@ -246,6 +247,7 @@ export class Lawn {
 
 	#explode(bomb: Plant) {
 		this.plants.splice(this.plants.indexOf(bomb), 1);
+		this.onboom();
 		this.booms.push({ id: nextId++, lane: bomb.lane, x: bomb.column + 0.5, frame: 0 });
 		for (const z of this.zombies) if (Math.abs(z.x - bomb.column) < 1.9 && Math.abs(z.lane - bomb.lane) < 2) this.#kill(z, 'dust');
 	}

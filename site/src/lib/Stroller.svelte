@@ -8,6 +8,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { play } from './sound.svelte';
 
 	/** Zombies that walk in from the edge of the window, gnaw on the page, and fall over when clicked. They take turns. */
 	let { cast, side }: { cast: Guest[]; side: 'left' | 'right' } = $props();
@@ -30,6 +31,7 @@
 		if (dead) return;
 		dead = true;
 		frame = 0;
+		play('fall');
 	}
 
 	onMount(() => {

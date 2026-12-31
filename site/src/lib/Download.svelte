@@ -1,13 +1,11 @@
 <script lang="ts">
-	import PlantSprite from './PlantSprite.svelte';
-
 	/** The button takes the file most people need. Every /get address is in static/_redirects. */
 	const SYSTEMS = [
 		{ id: 'mac', name: 'Mac', files: [['universal', 'Universal'], ['arm64', 'Apple silicon'], ['x64', 'Intel']] },
 		{
 			id: 'windows',
 			name: 'Windows',
-			files: [['x64-user', 'x64, just for you'], ['x64-system', 'x64, all users'], ['arm64-user', 'ARM64, just for you'], ['arm64-system', 'ARM64, all users']]
+			files: [['x64-user', 'x64, just for you'], ['arm64-user', 'ARM64, just for you'], ['x64-system', 'x64, all users'], ['arm64-system', 'ARM64, all users']]
 		},
 		{
 			id: 'linux',
@@ -19,39 +17,44 @@
 
 <section id="download" aria-labelledby="download-heading">
 	<h2 id="download-heading">Download Cherry</h2>
+	<img class="topper" src="/img/game/ui/topper.webp" width="670" height="193" alt="" loading="lazy" />
 
-	<div class="ways">
-		<div class="mac">
-			<div class="guards" aria-hidden="true"><div><PlantSprite seed="sunflower" frame={3} /></div><div><PlantSprite seed="cherry" /></div></div>
-			<img src="/img/guide-loader.webp" alt="Cherry Loader with the game tile selected and the Inject button ready" width="948" height="684" loading="lazy" />
-			<div>
-				<h3>Cherry Loader</h3>
-				<p>Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded.</p>
-			</div>
-			<div class="files">
-				{#each SYSTEMS as system (system.id)}
-					<div>
-						<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.{system.id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />{system.name}</a>
-						<ul>
-							{#each system.files as [file, label] (file)}<li><a href="/get/{system.id}-{file}" rel="external">{label}</a></li>{/each}
-						</ul>
-					</div>
-				{/each}
-			</div>
-			<p class="note">
-				The apps are not signed, so the first launch is blocked. On a Mac, open System Settings, Privacy &amp; Security, then click Open Anyway.
-				On Windows, click More info, then Run anyway.
+	<div class="board loader">
+		<img src="/img/guide-loader.webp" alt="Cherry Loader with the game tile selected and the Inject button ready" width="948" height="684" loading="lazy" />
+		<div class="about">
+			<h3>Cherry Loader</h3>
+			<p class="paper">Open the game, click its tile in Cherry Loader, then click Inject. The game reopens with Cherry loaded. New versions install themselves.</p>
+			<p class="paper">
+				Apple and Microsoft have not certified the app, so the first launch is blocked. On a Mac, open System Settings, Privacy &amp; Security, then click
+				Open Anyway. On Windows, click More info, then Run anyway.
 			</p>
 		</div>
+		<div class="files">
+			{#each SYSTEMS as system (system.id)}
+				<div>
+					<a class="press" href="/get/{system.id}" rel="external"><img src="/img/art/os-{system.id}.{system.id === 'linux' ? 'avif' : 'svg'}" width="36" height="36" alt="" />{system.name}</a>
+					<ul class={['rows', system.id]}>
+						{#each system.files as [file, label] (file)}<li><a href="/get/{system.id}-{file}" rel="external">{label}</a></li>{/each}
+					</ul>
+				</div>
+			{/each}
+		</div>
+	</div>
 
-		<div class="other">
-			<h3>In a browser</h3>
-			<p>Install the userscript in Tampermonkey or Violentmonkey, then play at play.pvzge.com.</p>
-			<a class="press dark" href="/downloads/Cherry-1.7.user.js">Install the userscript</a>
-
-			<h3>With GP-Next</h3>
-			<p>Add the ZIP file as a mod.</p>
-			<a class="press dark" href="/downloads/Cherry-1.7-gpnext.zip" download>Download the mod</a>
+	<div class="other">
+		<div>
+			<div class="board">
+				<h3>In a browser</h3>
+				<p class="paper">Install the userscript in Tampermonkey or Violentmonkey, then play at play.pvzge.com.</p>
+			</div>
+			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7.user.js">Install the userscript</a></div>
+		</div>
+		<div>
+			<div class="board">
+				<h3>With GP-Next</h3>
+				<p class="paper">Add the ZIP file as a mod.</p>
+			</div>
+			<div class="edge"><a class="press dark" href="/downloads/Cherry-1.7-gpnext.zip" download>Download the mod</a></div>
 		</div>
 	</div>
 
@@ -68,115 +71,94 @@
 		margin: var(--gap) auto 0;
 	}
 
-	.ways {
-		display: grid;
-		grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-		gap: clamp(32px, 5vw, 72px);
-		align-items: center;
-		margin-top: 74px;
+	h2 {
+		text-align: center;
 	}
 
-	.mac {
-		position: relative;
+	.topper {
+		margin-top: 14px;
+	}
+
+	.loader {
 		display: grid;
 		grid-template-columns: 300px minmax(0, 1fr);
-		gap: 36px;
-		padding: 0 36px 34px;
-		border-radius: 8px;
-		background: linear-gradient(#2b2b2d, #171718);
-		box-shadow: inset 0 2px 0 #515156, inset 0 -3px 0 #0b0b0c, var(--board);
+		gap: 26px 32px;
+		align-items: center;
+		padding: 74px 48px 50px;
 	}
 
-	/* Sunflower and Cherry Bomb stand on the panel's top edge. */
-	.guards {
-		--h: 118px;
-		position: absolute;
-		top: 6px;
-		right: 60px;
-		display: flex;
-		gap: 96px;
-	}
-
-	.guards div {
-		position: relative;
-	}
-
-	/* The loader stands above the panel, the way it floats over the game. */
-	.mac > img {
-		margin-top: -40px;
+	.loader > img {
 		border-radius: 8px;
 		box-shadow:
-			0 8px 0 #0b0b0c,
-			0 24px 30px rgb(0 0 0 / 0.6);
-	}
-
-	.mac > div {
-		padding-top: 30px;
+			0 7px 0 #0b0b0c,
+			0 18px 22px rgb(47 26 11 / 0.6);
 	}
 
 	h3 {
 		margin: 0;
+		color: #fff;
 		font: 700 28px/1.1 var(--display);
-		text-wrap: balance;
+		paint-order: stroke fill;
+		-webkit-text-stroke: 5px var(--ink);
 	}
 
-	h3 + p {
-		margin-top: 8px;
-		color: var(--soft);
+	.about .paper {
+		margin-top: 12px;
 	}
 
-	.press {
-		margin-top: 18px;
+	.about .paper + .paper {
+		font-size: 15px;
 	}
 
 	.files {
 		display: grid;
 		grid-column: 1 / -1;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: 0.62fr 1fr 1fr;
 		gap: 18px;
-		margin-top: -8px;
-		padding: 0;
+		align-items: start;
 	}
 
 	.files .press {
 		width: 100%;
-		margin: 0;
 	}
 
-	.files ul {
-		margin: 8px 0 0;
-		padding: 0 0 0 6px;
-		list-style: none;
+	.files .rows {
+		margin-top: 6px;
 	}
 
-	.files li a {
+	.rows:is(.windows, .linux) {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.other {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 24px;
+		margin-top: 28px;
+		text-align: center;
+	}
+
+	.other > div {
 		display: flex;
-		align-items: center;
-		min-height: 34px;
-		font-size: 15px;
+		flex-direction: column;
 	}
 
-	.note {
-		grid-column: 1 / -1;
-		margin-top: -14px;
-		color: var(--dim);
-		font-size: 14px;
+	.other .board {
+		flex: 1;
+		padding: 42px 46px 58px;
 	}
 
-	.other h3:not(:first-child) {
-		margin-top: 40px;
-	}
-
-	.other h3 {
-		font-size: 24px;
+	.other .paper {
+		margin-top: 14px;
 	}
 
 	.after {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		justify-content: center;
 		gap: 4px 8px;
-		margin-top: 40px;
+		margin-top: 32px;
 		color: var(--soft);
 	}
 
@@ -192,41 +174,46 @@
 		font: inherit;
 	}
 
-	@media (max-width: 1080px) {
-		.ways {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
-	@media (max-width: 700px) {
-		.guards {
-			display: none;
-		}
-
-		.mac {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-			padding: 0 20px 26px;
+	@media (max-width: 900px) {
+		.loader {
+			padding: 62px 32px 40px;
 		}
 
 		.files {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 6px;
-			margin-top: 22px;
 		}
 
-		.files ul {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			margin-bottom: 14px;
+		.rows.mac {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	@media (max-width: 700px) {
+		.loader,
+		.other .board {
+			margin-inline: -10px;
 		}
 
-		.files li a {
-			min-height: 44px;
+		.loader,
+		.other {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.note {
-			margin-top: 14px;
+		.loader {
+			padding: 50px 26px 34px;
+		}
+
+		.other .board {
+			padding: 36px 30px 56px;
+		}
+
+		.rows a {
+			padding-inline: 10px;
+			font-size: 17px;
+		}
+
+		.after {
+			justify-content: flex-start;
 		}
 
 		.after a {

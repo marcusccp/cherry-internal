@@ -95,7 +95,8 @@ end)`;
 			</div>
 		</div>
 
-		<div class="game">
+		<div class="game board">
+			<div class="yard">
 			<div class="meter" aria-hidden="true" style:--done={wave / WAVES}><i></i><b class={{ up: wave >= 3 }}></b><b class={{ up: wave >= WAVES }}></b><span></span></div>
 			{#if widget}
 				<div class="hud">
@@ -109,6 +110,7 @@ end)`;
 						<Zombie kind={walker.kind} frame={walker.frame} />
 					</div>
 				{/each}
+			</div>
 			</div>
 		</div>
 	</div>
@@ -139,10 +141,14 @@ end)`;
 	}
 
 	.game {
+		padding: 26px 26px 30px;
+	}
+
+	.yard {
 		position: relative;
-		height: 480px;
-		border: 3px solid #0c0c0d;
-		border-radius: 8px;
+		height: 460px;
+		border: 3px solid #1a0f07;
+		border-radius: 12px;
 		background: url(/img/game/yard-day.avif) 38% 78% / 1560px auto;
 		overflow: hidden;
 	}
@@ -150,7 +156,7 @@ end)`;
 	.editor {
 		position: absolute;
 		bottom: 0;
-		left: 28px;
+		left: 54px;
 		z-index: 1;
 		width: min(500px, 46%);
 		border-radius: 8px;
@@ -389,12 +395,15 @@ end)`;
 			position: relative;
 			left: 0;
 			width: 100%;
-			border-radius: 8px 8px 0 0;
 		}
 
 		.game {
-			height: 340px;
-			border-radius: 0 0 8px 8px;
+			margin: 22px -10px 0;
+			padding: 20px 18px 24px;
+		}
+
+		.yard {
+			height: 320px;
 			background-size: 1000px auto;
 		}
 
