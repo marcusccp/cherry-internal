@@ -252,10 +252,6 @@ function main() {
   ]);
   fs.writeFileSync(path.join(ROOT, 'site', 'static', 'downloads', `Cherry-${short}-gpnext.zip`), gpnextZip);
 
-  const demoObf = obfuscateCode('demo', raw);
-  fs.mkdirSync(path.join(ROOT, 'site', 'static', 'play'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'site', 'static', 'play', 'cherry.js'), banner + demoObf + '\n');
-
   console.log('Done.');
 }
 

@@ -5,13 +5,13 @@
 	/** Drop a recorded clip in static/media/hero.mp4 (or .webm) and set `video` below to switch from the screenshot. */
 	const HERO_MEDIA: { video: string | null; poster: string; alt: string } = {
 		video: null,
-		poster: '/img/menu-troll.webp',
+		poster: '/docs/guide-world-c009a733a90e.webp',
 		alt: 'Cherry mod menu running in PvZ2 Gardendless'
 	};
 
 	let paused = $state(false);
-	let rx = $state(3);
-	let ry = $state(-7);
+	let rx = $state(2.5);
+	let ry = $state(-6);
 	let gx = $state(28);
 	let gy = $state(22);
 	let active = $state(false);
@@ -22,16 +22,16 @@
 		const px = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1);
 		const py = Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1);
 		active = true;
-		ry = -9 + px * 18;
-		rx = 6 - py * 12;
+		ry = -8 + px * 16;
+		rx = 5 - py * 10;
 		gx = px * 100;
 		gy = py * 100;
 	}
 
 	function resetTilt() {
 		active = false;
-		rx = 3;
-		ry = -7;
+		rx = 2.5;
+		ry = -6;
 		gx = 28;
 		gy = 22;
 	}
@@ -70,7 +70,7 @@
 								<source src={HERO_MEDIA.video} />
 							</video>
 						{:else}
-							<img src={HERO_MEDIA.poster} alt={HERO_MEDIA.alt} width="2244" height="1479" fetchpriority="high" />
+							<img src={HERO_MEDIA.poster} alt={HERO_MEDIA.alt} width="1496" height="986" fetchpriority="high" />
 						{/if}
 					</div>
 				</div>
@@ -82,8 +82,8 @@
 <style>
 	.hero {
 		position: relative;
-		min-height: clamp(640px, 88svh, 900px);
-		padding-bottom: clamp(110px, 12vw, 150px);
+		min-height: clamp(560px, 80svh, 760px);
+		padding-bottom: clamp(80px, 7vw, 110px);
 		background:
 			linear-gradient(100deg, rgb(14 22 7 / 0.78) 0%, rgb(14 22 7 / 0.45) 48%, rgb(14 22 7 / 0.18) 100%),
 			url(/img/game/yard-day.avif) 50% 62% / cover no-repeat #4d7a27;
@@ -112,14 +112,14 @@
 		z-index: 2;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-		gap: clamp(28px, 4vw, 56px);
+		gap: clamp(24px, 4vw, 52px);
 		align-items: center;
 		width: var(--page);
-		margin: clamp(18px, 5vw, 64px) auto 0;
+		margin: clamp(12px, 3vw, 40px) auto 0;
 	}
 
 	h1 {
-		font-size: clamp(40px, 5vw, 74px);
+		font-size: clamp(40px, 5vw, 72px);
 		line-height: 1;
 	}
 
@@ -129,7 +129,7 @@
 
 	.copy p {
 		max-width: 38ch;
-		margin-top: 20px;
+		margin-top: 18px;
 		color: #f3f6ea;
 		font-size: clamp(18px, 1.4vw, 22px);
 		line-height: 1.45;
@@ -140,7 +140,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 12px;
-		margin-top: 28px;
+		margin-top: 24px;
 	}
 
 	.showcase {
@@ -150,7 +150,7 @@
 
 	.tilt {
 		transform-style: preserve-3d;
-		transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -7deg));
+		transform: rotateX(var(--rx, 2.5deg)) rotateY(var(--ry, -6deg));
 		transition: transform 320ms var(--ease);
 	}
 
@@ -161,16 +161,16 @@
 	.topper {
 		position: relative;
 		z-index: 2;
-		width: min(64%, 380px);
-		margin: 0 auto -36px;
-		transform: translateZ(28px);
+		width: min(56%, 340px);
+		margin: 0 auto -22px;
+		transform: translateZ(16px);
 		pointer-events: none;
 	}
 
 	.board {
-		padding: 24px;
+		padding: 36px 38px;
 		transform-style: preserve-3d;
-		filter: drop-shadow(0 26px 32px rgb(6 14 4 / 0.62)) drop-shadow(0 8px 0 rgb(18 10 4 / 0.7));
+		filter: drop-shadow(0 24px 30px rgb(6 14 4 / 0.6)) drop-shadow(0 8px 0 rgb(18 10 4 / 0.68));
 	}
 
 	.viewport {
@@ -180,18 +180,18 @@
 		border-radius: 10px;
 		background: #1c1c1c;
 		overflow: hidden;
-		transform: translateZ(14px);
+		transform: translateZ(8px);
 		box-shadow: 0 6px 0 #1a0f07;
 	}
 
 	.viewport.shot {
-		aspect-ratio: 2244 / 1479;
+		aspect-ratio: 1496 / 986;
 	}
 
 	.viewport::after {
 		position: absolute;
 		inset: 0;
-		background: radial-gradient(circle at var(--gx, 28%) var(--gy, 22%), rgb(255 255 255 / 0.14), transparent 56%);
+		background: radial-gradient(circle at var(--gx, 28%) var(--gy, 22%), rgb(255 255 255 / 0.12), transparent 56%);
 		content: '';
 		pointer-events: none;
 	}
@@ -210,7 +210,7 @@
 	@media (max-width: 1000px) {
 		.hero {
 			min-height: auto;
-			padding-bottom: 112px;
+			padding-bottom: 92px;
 			background-image:
 				linear-gradient(180deg, rgb(14 22 7 / 0.78) 0%, rgb(14 22 7 / 0.44) 60%, rgb(14 22 7 / 0.35) 100%),
 				url(/img/game/yard-day-small.avif);
@@ -218,8 +218,8 @@
 
 		.stage {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 32px;
-			margin-top: 22px;
+			gap: 24px;
+			margin-top: 18px;
 		}
 
 		.copy {
@@ -245,12 +245,12 @@
 		}
 
 		.topper {
-			margin-bottom: -28px;
+			margin-bottom: -18px;
 		}
 
 		.board {
 			margin-inline: -6px;
-			padding: 18px;
+			padding: 24px;
 			filter: drop-shadow(0 16px 20px rgb(6 14 4 / 0.55));
 		}
 	}

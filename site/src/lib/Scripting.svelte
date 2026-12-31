@@ -117,7 +117,7 @@ end)`;
 
 	@media (min-width: 701px) {
 		section {
-			margin-top: calc(var(--gap) + 74px);
+			margin-top: calc(var(--gap) + 40px);
 		}
 
 		h2,

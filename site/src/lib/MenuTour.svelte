@@ -2,65 +2,40 @@
 	import { onMount } from 'svelte';
 	import Talker from './Talker.svelte';
 
-	type Demo = Window & { __cherry?: { ui: { show(tab: string, page: string): void } } };
+	type Tab = {
+		id: string;
+		label: string;
+		img: string;
+		video: string | null;
+		alt: string;
+	};
 
-	const places = [
-		['Send a zombie horde', 'World', 'Spawn'],
-		['Cause some chaos', 'Troll', 'Chaos'],
-		['Change what ESP shows', 'Visual', 'ESP'],
-		['Run a Lua script', 'Scripts', 'Executor']
+	/** Set `video` on any tab (e.g. '/media/troll.mp4') to swap that screenshot for a recorded clip. */
+	const TABS: Tab[] = [
+		{ id: 'cheats', label: 'Cheats', img: '/docs/guide-cheats-41175bdbea6d.webp', video: null, alt: 'Cherry Cheats tab showing economy and plant toggles' },
+		{ id: 'world', label: 'World', img: '/docs/guide-world-c009a733a90e.webp', video: null, alt: 'Cherry World tab showing zombie and plant spawner' },
+		{ id: 'troll', label: 'Troll', img: '/docs/guide-troll-92263c7979c0.webp', video: null, alt: 'Cherry Troll tab showing chaos events and zombie effects' },
+		{ id: 'visual', label: 'Visual', img: '/docs/guide-visual-717683ba2d83.webp', video: null, alt: 'Cherry Visual tab showing ESP and health bar settings' },
+		{ id: 'settings', label: 'Settings', img: '/docs/guide-settings-d0c685d59cf6.webp', video: null, alt: 'Cherry Settings tab showing config profiles and sharing' }
 	];
 
-	let stage = $state<HTMLDivElement>();
-	let frame = $state<HTMLIFrameElement>();
+	let active = $state<string>('cheats');
 	let wide = $state(true);
-	let load = $state(false);
-	let status = $state<'waiting' | 'ready' | 'failed'>('waiting');
 
-	const menu = () => (frame?.contentWindow as Demo | null)?.__cherry?.ui;
-
-	function go(tab: string, page: string) {
-		menu()?.show(tab, page);
-		stage?.scrollIntoView({ block: 'nearest' });
-	}
+	const current = $derived(TABS.find((t) => t.id === active) ?? TABS[0]);
 
 	onMount(() => {
-		// On a wide screen they talk toward each other. On a phone there is only room above them.
 		const room = window.matchMedia('(min-width: 901px)');
 		const fit = () => (wide = room.matches);
 		fit();
 		room.addEventListener('change', fit);
-
-		// The menu is a 1.6 MB script, so it loads only when someone scrolls close to it.
-		let timer: ReturnType<typeof setTimeout>;
-		const watcher = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
-				watcher.disconnect();
-				load = true;
-				timer = setTimeout(() => status === 'waiting' && (status = 'failed'), 20000);
-			},
-			{ rootMargin: '80px' }
-		);
-		watcher.observe(stage!);
-
-		function onmessage(event: MessageEvent) {
-			if (event.origin === location.origin && event.data === 'cherry-ready') status = 'ready';
-		}
-
-		window.addEventListener('message', onmessage);
-		return () => {
-			room.removeEventListener('change', fit);
-			watcher.disconnect();
-			clearTimeout(timer);
-			window.removeEventListener('message', onmessage);
-		};
+		return () => room.removeEventListener('change', fit);
 	});
 </script>
 
 <section id="menu" aria-labelledby="menu-heading">
-	<h2 id="menu-heading">Try the real menu</h2>
-	<p class="lead">This is Cherry itself, running on a practice lawn. Open the tabs, flip the switches and see what happens.</p>
+	<h2 id="menu-heading">Inside the menu</h2>
+	<p class="lead">Clean dark UI, hotkeys on every toggle, instant search.</p>
 
 	<!-- Dave on the left and Penny on the right, at the two sides of the screen, as in the game. -->
 	<div class="duo">
@@ -74,7 +49,6 @@
 					"Greetings, neighbor! The name's Crazy Dave. But you can just call me Crazy Dave.",
 					'Press P in the game and the menu shows up. Press it again and it hides. Like my taco!',
 					"Why do I wear a pot on my head? Because I'm CRAAAZY!",
-					'Click the tabs in that menu, neighbor. They all work. I checked with my elbow.',
 					'Wabby wabbo!'
 				]}
 			/>
@@ -90,26 +64,30 @@
 			/>
 		</div>
 	</div>
-	<div class="stage board" bind:this={stage}>
+
+	<div class="stage board">
 		<div class="screen">
-			<picture class={{ hidden: status === 'ready' }}>
-				<source media="(max-width: 700px)" srcset="/img/menu-troll-phone.webp" width="1110" height="1253" />
-				<img src="/img/menu-troll.webp" width="2244" height="1479" alt="The Cherry menu open on the Troll tab" loading="lazy" />
-			</picture>
-			{#if load}
-				<iframe bind:this={frame} src="/play/index.html" title="Cherry menu, live demo" class={{ ready: status === 'ready' }}></iframe>
-			{/if}
-			{#if load && status !== 'ready'}
-				<p class="loading" role="status">{status === 'failed' ? 'The menu did not load. Reload the page to try again.' : 'Loading the menu'}</p>
+			{#if current.video}
+				{#key current.video}
+					<video autoplay muted loop playsinline poster={current.img} aria-label={current.alt}>
+						<source src={current.video} />
+					</video>
+				{/key}
+			{:else}
+				<img src={current.img} alt={current.alt} width="1496" height="986" loading="lazy" />
 			{/if}
 		</div>
 	</div>
 
-	<noscript><p class="lead">Turn on JavaScript to play with the lawn and the menu. Downloads and docs work without it.</p></noscript>
-
-	<div class="edge" role="group" aria-label="Things to try">
-		{#each places as [label, tab, page] (label)}
-			<button type="button" class="press purple" disabled={status !== 'ready'} onclick={() => go(tab, page)}>{label}</button>
+	<div class="edge" role="group" aria-label="Menu tabs">
+		{#each TABS as tab (tab.id)}
+			<button
+				type="button"
+				class={['press', active === tab.id ? 'green' : 'purple']}
+				aria-pressed={active === tab.id}
+				data-sound="page"
+				onclick={() => (active = tab.id)}
+			>{tab.label}</button>
 		{/each}
 	</div>
 	<p class="links"><a href="/docs/features.html">See every feature</a></p>
@@ -117,13 +95,13 @@
 
 <style>
 	section {
-		width: var(--page);
+		width: min(1040px, var(--page));
 		margin: 0 auto;
 	}
 
 	.lead {
 		max-width: 58ch;
-		margin-top: 12px;
+		margin-top: 10px;
 		color: var(--soft);
 		font-size: 18px;
 	}
@@ -131,7 +109,7 @@
 	.stage {
 		position: relative;
 		z-index: 2;
-		padding: 26px 26px 48px;
+		padding: 36px 38px 54px;
 	}
 
 	/* It takes no room itself. They rise from its bottom edge, behind the grass and at both sides of the screen. */
@@ -141,7 +119,7 @@
 		z-index: 1;
 		width: 100vw;
 		height: 0;
-		margin-top: 44px;
+		margin-top: 56px;
 		translate: -50%;
 		pointer-events: none;
 	}
@@ -164,13 +142,13 @@
 	}
 
 	.dave {
-		--h: clamp(290px, 31vw, 500px);
+		--h: clamp(200px, 19.5vw, 280px);
 		--bubble-left: 0;
 		left: 0;
 	}
 
 	.penny {
-		--h: clamp(210px, 24vw, 390px);
+		--h: clamp(150px, 15.5vw, 220px);
 		--bubble-right: 0;
 		right: 0;
 	}
@@ -184,79 +162,45 @@
 
 	@media (min-width: 901px) {
 		h2 {
-			font-size: clamp(34px, 3.6vw, 58px);
+			font-size: clamp(34px, 3.6vw, 56px);
 		}
 
 		.lead {
-			max-width: min(26em, 32vw);
-		}
-
-		/* Penny is wider than Dave, so the middle between them is a bit to the left. */
-		h2,
-		.lead {
-			translate: -6vw;
+			max-width: min(28em, 36vw);
 		}
 	}
 
 	@media (max-width: 900px) {
 		.duo {
-			margin-top: calc(min(56vw, 330px) + 30px);
+			margin-top: calc(min(50vw, 290px) + 22px);
 		}
 
 		.dave {
-			--h: min(56vw, 330px);
+			--h: min(50vw, 290px);
 			--bubble-left: 10px;
 		}
 
 		.penny {
-			--h: min(39vw, 230px);
+			--h: min(35vw, 200px);
 			--bubble-right: 10px;
 		}
 	}
 
 	.screen {
 		position: relative;
+		aspect-ratio: 1496 / 986;
 		border: 3px solid #1a0f07;
-		border-radius: 12px;
-		aspect-ratio: 16 / 9;
-		background: url(/img/game/yard-night.avif) 0 0 / 100% 100%;
+		border-radius: 10px;
+		background: #1c1c1c;
 		overflow: hidden;
+		box-shadow: 0 6px 0 #1a0f07;
 	}
 
-	picture img {
-		position: absolute;
-		top: 50%;
-		left: 22px;
-		width: min(64%, 636px);
-		translate: 0 -50%;
-	}
-
-	.hidden {
-		visibility: hidden;
-	}
-
-	iframe {
-		position: absolute;
-		inset: 0;
+	.screen :is(img, video) {
+		display: block;
 		width: 100%;
 		height: 100%;
-		border: 0;
-		opacity: 0;
-	}
-
-	iframe.ready {
-		opacity: 1;
-		transition: opacity 240ms ease-out;
-	}
-
-	.loading {
-		position: absolute;
-		right: 16px;
-		bottom: 14px;
-		padding: 6px 12px;
-		border-radius: 5px;
-		background: var(--panel);
-		font-size: 14px;
+		object-fit: contain;
 	}
 
 	/* Over the window, which itself is over the grass. */
@@ -264,29 +208,31 @@
 		z-index: 3;
 	}
 
+	.edge .press {
+		min-height: 48px;
+		padding-inline: 18px;
+		font-size: 18px;
+	}
+
 	.links {
-		margin-top: 12px;
+		margin-top: 10px;
 		text-align: center;
 	}
 
 	@media (max-width: 700px) {
 		.stage {
 			margin-inline: -10px;
-			padding: 20px 18px 44px;
+			padding: 22px 20px 48px;
 		}
 
-		.screen {
-			aspect-ratio: auto;
-			height: calc(56.25vw + 420px);
-			background: #101c2c;
+		.edge {
+			gap: 8px;
 		}
 
-		picture img {
-			top: auto;
-			bottom: 0;
-			left: 0;
-			width: 100%;
-			translate: none;
+		.edge .press {
+			min-height: 44px;
+			padding-inline: 14px;
+			font-size: 16px;
 		}
 	}
 </style>

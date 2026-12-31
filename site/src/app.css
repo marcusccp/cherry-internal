@@ -59,7 +59,7 @@
 	--app: 'Whitney', system-ui, sans-serif;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--page: min(clamp(1160px, 64vw, 1440px), 100% - clamp(32px, 6vw, 96px));
-	--gap: clamp(72px, 11vw, 136px);
+	--gap: clamp(52px, 6vw, 88px);
 }
 
 *,
@@ -70,7 +70,12 @@
 
 html {
 	scroll-behavior: smooth;
+	overflow-x: clip;
 	-webkit-text-size-adjust: 100%;
+}
+
+section[id] {
+	scroll-margin-top: 24px;
 }
 
 /* Scrollbar in the colors of the game's own. */

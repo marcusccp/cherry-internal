@@ -85,7 +85,7 @@
 	/* The yard ends in a cut through its own soil, and the night garden is under it. */
 	.night {
 		position: relative;
-		padding-top: clamp(150px, 22vw, 380px);
+		padding-top: clamp(110px, 10vw, 150px);
 		overflow-x: clip;
 		isolation: isolate;
 	}
