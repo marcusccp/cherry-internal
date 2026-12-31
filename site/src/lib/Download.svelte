@@ -99,8 +99,6 @@
 
 	<noscript><style>#download [hidden] { display: block !important; } #download .tabs { display: none; }</style></noscript>
 
-	<!-- The game writes its tips on a dark band across the lawn. -->
-	<p class="tip">Press <kbd>P</kbd> in the game to open the menu!</p>
 	<div class="help">
 		<a class="press dark" href="/docs/start.html">Read the guide</a>
 		<a class="press purple" href="/docs/troubleshooting.html">Fix a problem</a>
@@ -264,32 +262,12 @@
 		grid-template-columns: repeat(3, 1fr);
 	}
 
-	.tip {
-		position: relative;
-		left: 50%;
-		width: 100vw;
-		margin-top: 34px;
-		padding: 20px 16px 22px;
-		background: rgb(0 0 0 / 0.62);
-		color: #fff3a3;
-		font: 700 clamp(23px, 2.6vw, 34px)/1.2 var(--display);
-		text-align: center;
-		paint-order: stroke fill;
-		-webkit-text-stroke: 5px #000;
-		translate: -50%;
-	}
-
-	kbd {
-		color: #fff;
-		font: inherit;
-	}
-
 	.help {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: 10px;
-		margin-top: 18px;
+		margin-top: 34px;
 	}
 
 	@media (max-width: 820px) {
