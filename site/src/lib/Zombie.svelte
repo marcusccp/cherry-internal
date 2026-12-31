@@ -130,6 +130,7 @@
 		border-radius: 3px;
 		background: rgb(16 16 16 / 0.86);
 		color: #fff;
+		font-family: var(--app);
 		font-size: 12px;
 		line-height: 1.4;
 		white-space: nowrap;

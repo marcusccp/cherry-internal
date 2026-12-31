@@ -1,11 +1,29 @@
 <script lang="ts">
-	/** `side` is where the bubble sits, seen from the one who talks. */
-	let { text, side = 'right' }: { text: string; side?: 'left' | 'right' } = $props();
+	/** `side` is where the bubble sits, seen from the one who talks. In the game Dave, Penny and Dr. Zomboss each have their own lettering. */
+	let { text, side = 'right', who = '' }: { text: string; side?: 'left' | 'right'; who?: string } = $props();
 </script>
 
-<p class={side}>{text}</p>
+<p class={[side, who]}>{text}</p>
 
 <style>
+	@font-face {
+		font-family: 'Dave';
+		src: url('/fonts/bubble-dave.woff2') format('woff2');
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: 'Penny';
+		src: url('/fonts/bubble-penny.woff2') format('woff2');
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: 'Zomboss';
+		src: url('/fonts/bubble-zomboss.woff2') format('woff2');
+		font-display: swap;
+	}
+
 	/* The game's own dialogue balloon: white, dark outline, a tail toward the speaker. */
 	p {
 		position: relative;
@@ -20,6 +38,18 @@
 		text-align: left;
 		text-wrap: pretty;
 		animation: say 120ms ease-out;
+	}
+
+	.dave {
+		font: 400 20px/1.35 'Dave', var(--ui);
+	}
+
+	.penny {
+		font: 400 17px/1.4 'Penny', var(--ui);
+	}
+
+	.zomboss {
+		font: 400 22px/1.3 'Zomboss', var(--ui);
 	}
 
 	p::after {

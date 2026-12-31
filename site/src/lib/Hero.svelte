@@ -404,6 +404,7 @@
 		border-radius: 8px;
 		background: var(--panel);
 		color: var(--text);
+		font-family: var(--app);
 		font-size: 14px;
 		box-shadow: var(--slab);
 		overflow: hidden;
@@ -440,6 +441,7 @@
 
 	.reopen {
 		display: block;
+		font-family: var(--app);
 		min-height: 44px;
 		margin-left: auto;
 		padding: 0 16px;

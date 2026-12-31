@@ -135,7 +135,7 @@
 		{/each}
 		<div class="fence"></div>
 		<div class="grass"></div>
-		{#if complaint}<div class="complaint"><Bubble text={complaint} /></div>{/if}
+		{#if complaint}<div class="complaint"><Bubble text={complaint} who="zomboss" /></div>{/if}
 		{#if bang}
 			{#key bang.id}<img class="bang" src="/img/art/whack.avif" width="162" height="144" alt="" style:left="{bang.x}px" style:top="{bang.y}px" />{/key}
 		{/if}
@@ -179,6 +179,10 @@
 		.yard {
 			cursor: none;
 		}
+	}
+
+	.ground {
+		font-family: var(--hand);
 	}
 
 	.fence,

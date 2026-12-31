@@ -1,11 +1,29 @@
-/* A free font close to the one in the game. Its licence is next to it. */
+/* The game's lettering, cut down to Latin letters: Black for titles and buttons, Bold for reading. */
 @font-face {
-	font-family: 'Londrina Solid';
-	src: url('/fonts/londrinasolid-black.woff2') format('woff2');
+	font-family: 'Cafeteria Black';
+	src: url('/fonts/cafeteria-black.woff2') format('woff2');
 	font-weight: 700;
 	font-display: swap;
 }
 
+@font-face {
+	font-family: 'Cafeteria Bold';
+	src: url('/fonts/cafeteria-bold.woff2') format('woff2');
+	font-weight: 400 700;
+	font-display: swap;
+	size-adjust: 124%;
+}
+
+/* Brianne's Hand by Jeni Hopewell, used with permission: the footer, and what Crazy Dave says. */
+@font-face {
+	font-family: 'Brianne';
+	src: url('/fonts/briannes-hand.woff2') format('woff2');
+	font-weight: 400 700;
+	font-display: swap;
+	size-adjust: 116%;
+}
+
+/* What Cherry itself is set in. Only its menu and editor use it. */
 @font-face {
 	font-family: 'Whitney';
 	src: url('/fonts/whitney-semibold.ttf') format('truetype');
@@ -35,8 +53,10 @@
 	--cherry: #e45859;
 	--cherry-deep: #b64345;
 
-	--display: 'Londrina Solid', 'Arial Black', sans-serif;
-	--ui: 'Whitney', system-ui, sans-serif;
+	--display: 'Cafeteria Black', 'Arial Black', sans-serif;
+	--ui: 'Cafeteria Bold', system-ui, sans-serif;
+	--hand: 'Brianne', 'Cafeteria Bold', sans-serif;
+	--app: 'Whitney', system-ui, sans-serif;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--page: min(clamp(1160px, 64vw, 1440px), 100% - clamp(32px, 6vw, 96px));
 	--gap: clamp(72px, 11vw, 136px);

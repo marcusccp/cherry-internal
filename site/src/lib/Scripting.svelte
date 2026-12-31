@@ -182,6 +182,7 @@ end)`;
 		width: min(500px, 46%);
 		border-radius: 8px;
 		background: #1a1a1b;
+		font-family: var(--app);
 		box-shadow: var(--slab);
 		overflow: hidden;
 	}
@@ -382,6 +383,7 @@ end)`;
 		width: 136px;
 		border-radius: 5px;
 		background: var(--panel);
+		font-family: var(--app);
 		overflow: hidden;
 	}
 
@@ -390,7 +392,7 @@ end)`;
 		padding: 6px 12px;
 		border-bottom: 1px solid var(--cherry);
 		background: var(--bar);
-		font: 600 14px/1.4 var(--ui);
+		font: 600 14px/1.4 var(--app);
 	}
 
 	output {

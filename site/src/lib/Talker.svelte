@@ -44,7 +44,7 @@
 		<img class={[idle, { talking: open }]} {src} {width} {height} alt="" loading="lazy" draggable="false" />
 	</button>
 	<div class={['say', side]} role="status">
-		{#if open}{#key said}<Bubble text={lines[said % lines.length]} {side} />{/key}{/if}
+		{#if open}{#key said}<Bubble text={lines[said % lines.length]} {side} who={files} />{/key}{/if}
 	</div>
 </div>
 
