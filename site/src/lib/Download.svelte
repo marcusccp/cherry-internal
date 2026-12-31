@@ -99,11 +99,12 @@
 
 	<noscript><style>#download [hidden] { display: block !important; } #download .tabs { display: none; }</style></noscript>
 
-	<p class="after">
-		Then press <kbd>P</kbd> in the game to open the menu.
-		<a href="/docs/start.html">Read the guide</a>
-		<a href="/docs/troubleshooting.html">Fix a problem</a>
-	</p>
+	<!-- The game writes its tips on a dark band across the lawn. -->
+	<p class="tip">Press <kbd>P</kbd> in the game to open the menu!</p>
+	<div class="help">
+		<a class="press dark" href="/docs/start.html">Read the guide</a>
+		<a class="press purple" href="/docs/troubleshooting.html">Fix a problem</a>
+	</div>
 </section>
 
 <style>
@@ -263,35 +264,32 @@
 		grid-template-columns: repeat(3, 1fr);
 	}
 
-	.after {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0 8px;
-		width: fit-content;
-		margin: 26px auto 0;
-		padding: 5px 24px 9px;
-		border: 0 solid;
-		border-image: url(/img/game/ui/row.webp) 14 20 17 15 fill / 14px 20px 17px 15px;
-		color: var(--ink);
-	}
-
-	.after a {
-		margin-left: 14px;
-		color: #a3360c;
-	}
-
-	.after a:hover {
-		color: #d6480f;
+	.tip {
+		position: relative;
+		left: 50%;
+		width: 100vw;
+		margin-top: 34px;
+		padding: 20px 16px 22px;
+		background: rgb(0 0 0 / 0.62);
+		color: #fff3a3;
+		font: 700 clamp(23px, 2.6vw, 34px)/1.2 var(--display);
+		text-align: center;
+		paint-order: stroke fill;
+		-webkit-text-stroke: 5px #000;
+		translate: -50%;
 	}
 
 	kbd {
-		padding: 1px 9px;
-		border-radius: 4px;
-		background: var(--panel);
-		color: var(--text);
+		color: #fff;
 		font: inherit;
+	}
+
+	.help {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 18px;
 	}
 
 	@media (max-width: 820px) {

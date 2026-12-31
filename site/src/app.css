@@ -124,7 +124,7 @@ a:hover {
 }
 
 /* Text links in rows get a full touch target. */
-:is(.links, .after, footer nav) a {
+:is(.links, footer nav) a {
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
