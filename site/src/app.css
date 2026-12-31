@@ -1,6 +1,7 @@
+/* A free font close to the one in the game. Its licence is next to it. */
 @font-face {
-	font-family: 'Cafeteria';
-	src: url('/fonts/cafeteria-bold.otf') format('opentype');
+	font-family: 'Londrina Solid';
+	src: url('/fonts/londrinasolid-black.woff2') format('woff2');
 	font-weight: 700;
 	font-display: swap;
 }
@@ -34,7 +35,7 @@
 	--cherry: #e45859;
 	--cherry-deep: #b64345;
 
-	--display: 'Cafeteria', 'Arial Black', sans-serif;
+	--display: 'Londrina Solid', 'Arial Black', sans-serif;
 	--ui: 'Whitney', system-ui, sans-serif;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--page: min(clamp(1160px, 64vw, 1440px), 100% - clamp(32px, 6vw, 96px));

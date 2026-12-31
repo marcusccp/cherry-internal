@@ -1,5 +1,8 @@
 <script lang="ts">
 	import PlantSprite from './PlantSprite.svelte';
+
+	/** Coins for Discord and Facebook are in static/img/game/ui too. They only need an address here. */
+	const LINKS = [{ name: 'GitHub', coin: 'github', href: 'https://github.com/marcusccp' }];
 </script>
 
 <section id="about" aria-labelledby="about-heading">
@@ -18,7 +21,11 @@
 			</div>
 		</div>
 	</div>
-	<div class="edge"><a class="press purple" href="https://github.com/marcusccp">See my GitHub</a></div>
+	<div class="edge">
+		{#each LINKS as { name, coin, href } (name)}
+			<a class="coin" data-sound="click" {href} aria-label={name} title={name} style:--up="url(/img/game/ui/coin-{coin}.webp)" style:--down="url(/img/game/ui/coin-{coin}-on.webp)"></a>
+		{/each}
+	</div>
 </section>
 
 <style>
@@ -78,6 +85,21 @@
 
 	p a:hover {
 		color: #d6480f;
+	}
+
+	.edge {
+		margin-top: -50px;
+	}
+
+	.coin {
+		width: 92px;
+		height: 92px;
+		/* The second picture is loaded but not shown, so the change is instant. */
+		background: var(--up) 50% / contain no-repeat, var(--down) 0 0 / 0 0 no-repeat;
+	}
+
+	.coin:is(:hover, :active) {
+		background: var(--down) 50% / contain no-repeat;
 	}
 
 	@media (max-width: 700px) {
