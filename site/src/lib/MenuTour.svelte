@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import Talker from './Talker.svelte';
 	import { play } from './sound.svelte';
 
 	type Slide = {
@@ -29,7 +27,6 @@
 	];
 
 	let index = $state(0);
-	let wide = $state(true);
 	let zoomed = $state(false);
 	let lightbox = $state<HTMLDialogElement>();
 
@@ -59,54 +56,18 @@
 			play('page');
 		}
 	}
-
-	onMount(() => {
-		const room = window.matchMedia('(min-width: 901px)');
-		const fit = () => (wide = room.matches);
-		fit();
-		room.addEventListener('change', fit);
-		return () => room.removeEventListener('change', fit);
-	});
 </script>
 
 <section id="menu" aria-labelledby="menu-heading">
 	<h2 id="menu-heading">Inside the menu</h2>
 	<p class="lead">Press P or Insert to open it in a match. Any setting takes a key bind.</p>
 
-	<!-- Dave on the left and Penny on the right, at the two sides of the screen, as in the game. -->
-	<div class="duo">
-		<div class="dave">
-			<Talker
-				name="Crazy Dave"
-				voice="dave"
-				side={wide ? 'right' : 'top'}
-				art={{ src: '/img/game/dave.avif', width: 396, height: 570, rows: 4, stand: [14, 3.4], say: [10, 1.5] }}
-				lines={[
-					"Greetings, neighbor! The name's Crazy Dave. But you can just call me Crazy Dave.",
-					'Press P in the game and the menu shows up. Press it again and it hides. Like my taco!',
-					"Why do I wear a pot on my head? Because I'm CRAAAZY!",
-					'Wabby wabbo!'
-				]}
-			/>
-		</div>
-		<div class="penny">
-			<Talker
-				name="Penny"
-				voice="penny"
-				noise="engine"
-				side={wide ? 'left' : 'top'}
-				art={{ src: '/img/game/penny.avif', width: 676, height: 440, rows: 4, stand: [12, 1.4], say: [12, 1.4] }}
-				lines={['Let me postulate: Dave wants to go back in time to eat his taco. Again.', 'My engine is running. It is not recommended to turn it off.', 'My scanners detect one large zombie further down this page.']}
-			/>
-		</div>
-	</div>
-
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div class="showcase" role="region" aria-label="Menu preview" {onkeydown}>
 		<img class="topper" src="/img/game/ui/topper.webp" width="670" height="193" alt="" />
 
 		<div class="frame-wrap">
-			<button type="button" class="nav prev" aria-label="Previous screen" data-sound="page" onclick={prev}>
+			<button type="button" class="press dark nav prev" aria-label="Previous screen" data-sound="page" onclick={prev}>
 				<img class="arrow flip" src="/img/game/ui/play.webp" width="20" height="22" alt="" />
 			</button>
 
@@ -135,18 +96,18 @@
 				</div>
 			</div>
 
-			<button type="button" class="nav next" aria-label="Next screen" data-sound="page" onclick={next}>
+			<button type="button" class="press dark nav next" aria-label="Next screen" data-sound="page" onclick={next}>
 				<img class="arrow" src="/img/game/ui/play.webp" width="20" height="22" alt="" />
 			</button>
 		</div>
 
 		<div class="meta">
 			<div class="pager">
-				<button type="button" class="nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
+				<button type="button" class="press dark nav inline" aria-label="Previous screen" data-sound="page" onclick={prev}>
 					<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
 				</button>
 				<p class="status" aria-live="polite">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
-				<button type="button" class="nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
+				<button type="button" class="press dark nav inline" aria-label="Next screen" data-sound="page" onclick={next}>
 					<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
 				</button>
 			</div>
@@ -185,11 +146,11 @@
 			</div>
 		</div>
 		<div class="lightbox-bar">
-			<button type="button" class="nav lb-nav" aria-label="Previous screen" data-sound="page" onclick={prev}>
+			<button type="button" class="press dark nav lb-nav" aria-label="Previous screen" data-sound="page" onclick={prev}>
 				<img class="arrow flip" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
 			</button>
 			<p class="lightbox-status">{current.tab}: {current.sub} ({index + 1} / {SLIDES.length})</p>
-			<button type="button" class="nav lb-nav" aria-label="Next screen" data-sound="page" onclick={next}>
+			<button type="button" class="press dark nav lb-nav" aria-label="Next screen" data-sound="page" onclick={next}>
 				<img class="arrow" src="/img/game/ui/play.webp" width="18" height="20" alt="" />
 			</button>
 		</div>
@@ -209,36 +170,6 @@
 		font-size: 18px;
 	}
 
-	/* It takes no room itself. They rise from its bottom edge, behind the grass and at both sides of the screen. */
-	.duo {
-		position: relative;
-		left: 50%;
-		z-index: 1;
-		width: 100vw;
-		height: 0;
-		margin-top: 82px;
-		translate: -50%;
-		pointer-events: none;
-	}
-
-	.dave,
-	.penny {
-		position: absolute;
-		bottom: 0;
-	}
-
-	.dave {
-		--h: clamp(200px, 19.5vw, 280px);
-		--bubble-left: 0;
-		left: max(0px, calc(50% - 760px));
-	}
-
-	.penny {
-		--h: clamp(150px, 15.5vw, 220px);
-		--bubble-right: 0;
-		right: max(0px, calc(50% - 760px));
-	}
-
 	h2,
 	.lead {
 		width: fit-content;
@@ -256,28 +187,10 @@
 		}
 	}
 
-	@media (max-width: 900px) {
-		.duo {
-			margin-top: calc(min(50vw, 290px) + 22px);
-		}
-
-
-
-		.dave {
-			--h: min(50vw, 290px);
-			--bubble-left: 10px;
-		}
-
-		.penny {
-			--h: min(35vw, 200px);
-			--bubble-right: 10px;
-		}
-	}
-
 	.showcase {
 		position: relative;
 		width: min(820px, 100%);
-		margin: 0 auto;
+		margin: 72px auto 0;
 	}
 
 	.topper {
@@ -372,21 +285,8 @@
 	.nav {
 		display: grid;
 		place-items: center;
-		width: 56px;
-		height: 56px;
+		width: 54px;
 		padding: 0;
-		border: 0 solid;
-		border-image: url(/img/game/ui/brown.webp) 60 70 fill / 24px 28px;
-		background: linear-gradient(#c87430, #5a2c12) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
-		cursor: pointer;
-	}
-
-	.nav:hover {
-		filter: brightness(1.12);
-	}
-
-	.nav:active {
-		border-image-source: url(/img/game/ui/brown-down.webp);
 	}
 
 	.arrow {
@@ -420,7 +320,7 @@
 	.nav.inline {
 		display: none;
 		width: 48px;
-		height: 48px;
+		min-height: 48px;
 	}
 
 	.meta {
@@ -546,8 +446,8 @@
 		}
 
 	@media (max-width: 700px) {
-		.duo {
-			margin-top: calc(min(50vw, 290px) + 46px);
+		.showcase {
+			margin-top: 48px;
 		}
 
 		.topper {

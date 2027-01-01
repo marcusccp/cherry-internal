@@ -90,7 +90,7 @@
 		isolation: isolate;
 	}
 
-	/* The painted garden sits behind Dave, Penny and the menu heading, fading out below the one grass strip Dave and Penny stand in. */
+	/* The painted garden sits behind the menu heading and fades out below it. */
 	.night::after {
 		position: absolute;
 		top: 0;
@@ -101,20 +101,6 @@
 		background: url(/img/art/night-garden.avif) 50% 0 / auto 620px;
 		mask-image: linear-gradient(#000 55%, transparent);
 		content: '';
-	}
-
-	@media (max-width: 900px) {
-		.night::after {
-			height: 760px;
-			background-size: auto 760px;
-		}
-	}
-
-	@media (max-width: 500px) {
-		.night::after {
-			height: calc(50vw + 500px);
-			background-size: auto calc(50vw + 500px);
-		}
 	}
 
 	.night::before {

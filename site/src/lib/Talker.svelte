@@ -1,37 +1,30 @@
-<script lang="ts" module>
-	/** Only one of them talks at a time. */
-	const floor = $state<{ speaker: string | null }>({ speaker: null });
-	let voice: HTMLAudioElement | undefined;
-</script>
-
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import Actor, { type Sheet } from './Actor.svelte';
 	import Bubble from './Bubble.svelte';
 	import { play } from './sound.svelte';
 
-	/** `voice` is the name of the sound files. There is one per line. `noise` plays under it. */
-	type Props = { name: string; voice: string; noise?: string; art: Sheet | { src: string; width: number; height: number }; side?: 'left' | 'right' | 'top'; lines: string[] };
+	/** `voice` is the name of the sound files. There is one per line. */
+	type Props = { name: string; voice: string; art: { src: string; width: number; height: number }; side?: 'left' | 'right' | 'top'; lines: string[] };
 
-	let { name, voice: files, noise, art, side = 'right', lines }: Props = $props();
+	let { name, voice: files, art, side = 'right', lines }: Props = $props();
 
 	let said = $state(0);
-	const open = $derived(floor.speaker === name);
+	let open = $state(false);
+	let voice: HTMLAudioElement | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function hush() {
 		clearTimeout(timer);
-		if (open) floor.speaker = null;
+		open = false;
 	}
 
 	/** Each click is the next line. The bubble leaves once there was time to read it. */
 	function talk() {
 		if (open) said++;
 		clearTimeout(timer);
-		floor.speaker = name;
+		open = true;
 		voice?.pause();
 		voice = play(`${files}-${said % lines.length}`, 0.8);
-		if (noise) play(noise, 0.3);
 		timer = setTimeout(() => {
 			hush();
 			said++;
@@ -43,7 +36,7 @@
 
 <div class="talker">
 	<button type="button" aria-label="Talk to {name}" onclick={talk} onkeydown={(event) => event.key === 'Escape' && hush()}>
-		{#if 'rows' in art}<Actor sheet={art} talking={open} />{:else}<img class={{ talking: open }} {...art} alt="" loading="lazy" draggable="false" />{/if}
+		<img class={{ talking: open }} {...art} alt="" loading="lazy" draggable="false" />
 	</button>
 	<div class={['say', side]} role="status">
 		{#if open}{#key said}<Bubble text={lines[said % lines.length]} {side} who={files} />{/key}{/if}

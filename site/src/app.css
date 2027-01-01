@@ -14,7 +14,7 @@
 	size-adjust: 124%;
 }
 
-/* Brianne's Hand by Jeni Hopewell, used with permission: the footer, and what Crazy Dave says. */
+/* Brianne's Hand by Jeni Hopewell, used with permission: the footer. */
 @font-face {
 	font-family: 'Brianne';
 	src: url('/fonts/briannes-hand.woff2') format('woff2');
@@ -231,68 +231,88 @@ img {
 	}
 }
 
-/* The game's own buttons, sliced so they stretch to any label. */
+/* The game's buttons: a flat face with a lit strip and a glint along the top, a white rim, and a thin dark line around it. */
 .press {
+	--face: #d3231c;
+	--lit: #ff7a4a;
+	--low: #98130f;
+	--line: #4d0b08;
+	--glint: #ffd9a8;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 9px;
-	min-height: 56px;
-	padding: 0 24px 4px;
-	border: 0 solid;
-	border-image: url(/img/game/ui/red.webp) 60 70 fill / 26px 30px;
-	/* Shows through the hairline gaps between slices on 125% and 150% screens. */
-	background: linear-gradient(var(--under, #f82727, #6b231c)) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
+	min-height: 54px;
+	margin: 3px;
+	padding: 0 20px 1px;
+	border: 4px solid #fff;
+	border-radius: 11px;
+	background:
+		radial-gradient(9px 7px at 10px 8px, var(--glint) 35%, transparent) padding-box,
+		linear-gradient(var(--lit) 3px, var(--face) 10px calc(100% - 9px), var(--low)) padding-box;
+	box-shadow:
+		inset 0 0 0 1px var(--low),
+		0 0 0 3px var(--line),
+		0 6px 5px 1px rgb(0 0 0 / 0.38);
 	color: #fff;
-	font: 700 20px/1 var(--display);
-	paint-order: stroke fill;
-	-webkit-text-stroke: 4px var(--ink);
+	font: 700 21px/1 var(--display);
 	text-decoration: none;
+	text-shadow: 1px 2px 1px rgb(0 0 0 / 0.6);
+	text-transform: uppercase;
 	white-space: nowrap;
 	cursor: pointer;
 }
 
 .press:hover {
 	color: #fff;
-	filter: brightness(1.12);
+	filter: brightness(1.1);
 }
 
+/* Pressed in: the light goes off. */
 .press:active {
-	border-image-source: url(/img/game/ui/red-down.webp);
+	background: linear-gradient(var(--low) 2px, var(--face) 11px) padding-box;
+	filter: brightness(0.86);
 }
 
 .press.dark {
-	border-image-source: url(/img/game/ui/brown.webp);
-	--under: #c87430, #5a2c12;
-}
-
-.press.dark:active {
-	border-image-source: url(/img/game/ui/brown-down.webp);
+	--face: #914b20;
+	--lit: #d8942e;
+	--low: #7c2c14;
+	--line: #4b1710;
+	--glint: #ffe38a;
 }
 
 .press.purple {
-	border-image-source: url(/img/game/ui/purple.webp);
-	--under: #7a4bdc, #46286f;
-}
-
-.press.purple:active {
-	border-image-source: url(/img/game/ui/purple-down.webp);
+	--face: #6240b8;
+	--lit: #b866f4;
+	--low: #41249a;
+	--line: #1a0f80;
+	--glint: #f0b4ff;
 }
 
 .press.green {
-	border-image-source: url(/img/game/ui/green.webp);
-	--under: #0a9c0a, #046304;
-}
-
-.press.green:active {
-	border-image-source: url(/img/game/ui/green-down.webp);
+	--face: #3f9a1c;
+	--lit: #9be04a;
+	--low: #23690f;
+	--line: #123f08;
+	--glint: #eaffb0;
 }
 
 .press:disabled {
-	border-image-source: url(/img/game/ui/grey.webp);
-	--under: #6e7473, #3b403f;
+	--face: #6e7473;
+	--lit: #a3a9a8;
+	--low: #4b504f;
+	--line: #26292a;
+	--glint: #d5dad9;
 	filter: none;
 	cursor: default;
+}
+
+@media (max-width: 340px) {
+	.press {
+		padding-inline: 10px;
+		font-size: 17px;
+	}
 }
 
 /* The window the game puts its pause and settings menus in. */
