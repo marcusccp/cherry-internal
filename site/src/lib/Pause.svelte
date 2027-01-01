@@ -6,8 +6,6 @@
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
 	let dialog = $state<HTMLDialogElement>();
-	let exit = $state<HTMLDialogElement>();
-	let leaving = $state(false);
 	let world = $state<string>('night');
 
 	const WORLDS = [
@@ -60,17 +58,9 @@
 		['Docs', '/docs/index.html'],
 		['Download', '#download']
 	];
-
-	$effect(() => {
-		if (leaving) {
-			exit?.showModal();
-			// Not on the link, so Enter does not leave by accident.
-			exit?.focus();
-		} else exit?.close();
-	});
 </script>
 
-<dialog bind:this={dialog} class={['pause', { leaving }]} tabindex="-1" aria-labelledby="pause-title" onclose={() => (open = false)} onclick={(event) => event.target === dialog && (open = false)}>
+<dialog bind:this={dialog} class="pause" tabindex="-1" aria-labelledby="pause-title" onclose={() => (open = false)} onclick={(event) => event.target === dialog && (open = false)}>
 	<h2 id="pause-title">Site Paused</h2>
 	<img class="topper" src="/img/game/ui/zomboss-topper.webp" width="1320" height="319" alt="" />
 	<div class="board">
@@ -98,18 +88,7 @@
 		</nav>
 	</div>
 	<div class="edge">
-		<button type="button" class="press purple" aria-haspopup="dialog" onclick={() => (leaving = true)}>Save and exit</button>
-	</div>
-</dialog>
-
-<!-- The game asks before it leaves. Leaving this page leads into the game. -->
-<dialog bind:this={exit} class="exit" tabindex="-1" aria-labelledby="exit-title" onclose={() => (leaving = false)} onclick={(event) => event.target === exit && (leaving = false)}>
-	<div class="board">
-		<h2 id="exit-title">Exit website?</h2>
-		<p>This opens PvZ2 Gardendless in your browser. Press outside the box to stay.</p>
-	</div>
-	<div class="edge">
-		<a class="press purple" href="https://play.pvzge.com">Exit website</a>
+		<button type="button" class="press purple" onclick={() => (open = false)}>Save and exit</button>
 	</div>
 </dialog>
 
@@ -137,11 +116,6 @@
 	.pause {
 		--w: min(760px, 100vw - 24px, (100svh - 24px) * 1.16);
 		width: var(--w);
-	}
-
-	/* Only one window at a time. */
-	.leaving {
-		opacity: 0;
 	}
 
 	.pause h2 {
@@ -235,29 +209,6 @@
 		font-size: clamp(14px, var(--w) * 0.033, 25px);
 	}
 
-	.exit {
-		width: min(560px, 100vw - 24px);
-	}
-
-	.exit .board {
-		padding: 34px 46px 62px;
-	}
-
-	/* The gold of the game's own questions. */
-	.exit h2 {
-		color: #ffdc5e;
-		font-size: 40px;
-	}
-
-	.exit p {
-		max-width: 26em;
-		margin: 8px auto 6px;
-		text-wrap: balance;
-		font: 700 22px/1.3 var(--display);
-		paint-order: stroke fill;
-		-webkit-text-stroke: 4px var(--ink);
-	}
-
 	.rows {
 		grid-column: 1 / -1;
 		grid-template-columns: repeat(4, 1fr);
@@ -319,30 +270,6 @@
 
 		.world-tile {
 			flex-basis: 40px;
-		}
-
-		.exit .board {
-			padding: 28px 26px 56px;
-		}
-
-		.exit p {
-			font-size: 19px;
-		}
-	}
-
-	/* A phone on its side. */
-	@media (max-height: 460px) {
-		.exit .board {
-			padding-block: 20px 48px;
-		}
-
-		.exit p {
-			margin: 4px auto 10px;
-			font-size: 18px;
-		}
-
-		.exit {
-			width: min(660px, 100vw - 24px);
 		}
 	}
 </style>
